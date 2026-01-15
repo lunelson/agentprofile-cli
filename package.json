@@ -10,7 +10,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "smoke": "./scripts/smoke-envrc.sh"
   },
   "devDependencies": {
     "@clack/prompts": "^0.11.0",

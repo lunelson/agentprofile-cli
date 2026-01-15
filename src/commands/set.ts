@@ -7,6 +7,7 @@ import path from 'node:path';
 import { ensureBootstrapBlock, updateAgentBlock } from '../lib/envrc.js';
 import { validateProfileName } from '../lib/validation.js';
 import { spawn } from 'node:child_process';
+import { getDirenvHookHint, isDirenvHookLoaded } from '../lib/direnv.js';
 
 type SetOptions = {
   allow?: boolean;
@@ -112,5 +113,11 @@ export async function setCommand(
   } else {
     outro(`Activated ${color.cyan(resolvedName)} profile for ${agent}.`);
     console.log(color.dim('Run \'direnv allow\' to apply changes.'));
+  }
+
+  if (!isDirenvHookLoaded(process.env)) {
+    const hint = getDirenvHookHint(process.env.SHELL);
+    console.log(color.yellow('direnv hook not detected in this shell.'));
+    console.log(color.dim(`Add this to your shell rc and restart: ${hint}`));
   }
 }
