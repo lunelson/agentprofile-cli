@@ -1,0 +1,42 @@
+import { outro, text, isCancel, cancel } from '@clack/prompts';
+import { ConfigManager } from '../lib/config.js';
+import { SUPPORTED_TOOLS } from '../types/index.js';
+import color from 'picocolors';
+import { validateProfileName } from '../lib/validation.js';
+
+export async function addCommand(agent: string, name?: string) {
+  if (!SUPPORTED_TOOLS[agent]) {
+    console.error(color.red(`Unsupported agent: ${agent}`));
+    process.exit(1);
+  }
+
+  if (!name) {
+    const response = await text({
+      message: 'Enter profile name:',
+      placeholder: 'work-client-a',
+      validate(value) {
+        return validateProfileName(value) || undefined;
+      },
+    });
+
+    if (isCancel(response)) {
+      cancel('Operation cancelled.');
+      process.exit(0);
+    }
+    name = response;
+  }
+  const validationError = validateProfileName(name);
+  if (validationError) {
+    console.error(color.red(validationError));
+    process.exit(1);
+  }
+
+  const config = new ConfigManager();
+  try {
+    const path = await config.createProfile(agent, name);
+    outro(`Profile created at ${color.cyan(path)}`);
+  } catch (error: any) {
+    console.error(color.red(error.message));
+    process.exit(1);
+  }
+}

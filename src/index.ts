@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+import { Command } from 'commander';
+import color from 'picocolors';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pkg = require('../package.json');
+const { version } = pkg;
+
+// Import commands
+import { setupCommand } from './commands/setup.js';
+import { listCommand } from './commands/list.js';
+import { addCommand } from './commands/add.js';
+import { editCommand } from './commands/edit.js';
+import { setCommand } from './commands/set.js';
+import { unsetCommand } from './commands/unset.js';
+
+const program = new Command();
+
+program
+  .name('agent-profiles')
+  .description('Manage configuration profiles for LLM agent tools')
+  .version(version);
+
+program.command('setup')
+  .description('Initialize the agent-profiles system')
+  .action(setupCommand);
+
+program.command('list')
+  .description('List available profiles')
+  .argument('[agent]', 'Filter by agent name')
+  .action(listCommand);
+
+program.command('add')
+  .description('Create a new profile')
+  .argument('<agent>', 'Agent name (claude/opencode)')
+  .argument('[name]', 'Profile name')
+  .action(addCommand);
+
+program.command('edit')
+  .description('Edit a profile configuration')
+  .argument('<agent>', 'Agent name')
+  .argument('<name>', 'Profile name')
+  .action(editCommand);
+
+program.command('set')
+  .description('Set the active profile for the current directory')
+  .argument('<agent>', 'Agent name')
+  .argument('[name]', 'Profile name')
+  .option('-y, --allow', 'Run direnv allow after updating files')
+  .action(setCommand);
+
+program.command('unset')
+  .description('Unset the active profile for the current directory')
+  .argument('<agent>', 'Agent name')
+  .option('-y, --allow', 'Run direnv allow after updating files')
+  .action(unsetCommand);
+
+program.parse();
