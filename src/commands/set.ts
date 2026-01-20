@@ -14,7 +14,7 @@ type SetOptions = {
 };
 
 function profileEnvPath(agent: string, name: string) {
-  return `$HOME/.config/agent-profiles/${agent}/${name}`;
+  return `$HOME/.config/agentenvs/${agent}/${name}`;
 }
 
 function runDirenvAllow() {
@@ -43,7 +43,7 @@ export async function setCommand(
     const profiles = await config.getProfiles(agent);
     if (profiles.length === 0) {
       console.error(color.red(`No profiles found for ${agent}`));
-      console.log(color.dim(`Run 'agent-profiles add ${agent}' to create one.`));
+      console.log(color.dim(`Run 'agentenv add ${agent}' to create one.`));
       process.exit(1);
     }
 
@@ -75,7 +75,7 @@ export async function setCommand(
 
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
-  const managedEnvrcPath = path.join(cwd, '.envrc.agent-profiles');
+  const managedEnvrcPath = path.join(cwd, '.envrc.agent');
   const profileDir = path.join(config.getConfigDir(), agent, resolvedName);
   
   try {

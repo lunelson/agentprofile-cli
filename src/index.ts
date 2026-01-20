@@ -17,7 +17,7 @@ import { unsetCommand } from './commands/unset.js';
 const program = new Command();
 
 program
-  .name('agent-profiles')
+  .name('agentenv')
   .description('Manage configuration profiles for LLM agent tools')
   .version(version);
 

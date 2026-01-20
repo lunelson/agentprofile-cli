@@ -9,7 +9,7 @@ if [[ ! -f "${ROOT_DIR}/dist/index.js" ]]; then
   exit 1
 fi
 
-tmp_dir="$(mktemp -d /tmp/agent-profiles-smoke.XXXXXX)"
+tmp_dir="$(mktemp -d /tmp/agentenv-smoke.XXXXXX)"
 trap 'rm -rf "${tmp_dir}"' EXIT
 
 run_cli() {
@@ -53,29 +53,35 @@ assert_not_contains() {
   local file="$1"
   local pattern="$2"
   if has_rg; then
-    rg --quiet --fixed-strings "${pattern}" "${file}" && \
+    if rg --quiet --fixed-strings "${pattern}" "${file}"; then
       fail "${file}" "Unexpected pattern found in ${file}: ${pattern}"
+    fi
     return
   fi
-  grep -qF "${pattern}" "${file}" && \
+  if grep -qF "${pattern}" "${file}"; then
     fail "${file}" "Unexpected pattern found in ${file}: ${pattern}"
+  fi
 }
+
+# Create default profiles for testing
+run_cli add claude default
+run_cli add opencode default
 
 run_cli set claude default
 
-assert_contains "${tmp_dir}/.envrc" "agent-profiles:begin"
-assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent-profiles"
-assert_contains "${tmp_dir}/.envrc.agent-profiles" "agent-profiles:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent-profiles" 'CLAUDE_CONFIG_DIR="$HOME/.config/agent-profiles/claude/default"'
+assert_contains "${tmp_dir}/.envrc" "agentenv:begin"
+assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent"
+assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
+assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="$HOME/.config/agentenvs/claude/default"'
 
 run_cli set opencode default
 
-assert_contains "${tmp_dir}/.envrc.agent-profiles" "agent-profiles:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent-profiles" "agent-profiles:begin opencode"
+assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
+assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin opencode"
 
 run_cli unset claude
 
-assert_not_contains "${tmp_dir}/.envrc.agent-profiles" "agent-profiles:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent-profiles" "agent-profiles:begin opencode"
+assert_not_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
+assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin opencode"
 
 echo "Smoke test passed: ${tmp_dir}"

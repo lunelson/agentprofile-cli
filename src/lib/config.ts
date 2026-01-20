@@ -10,7 +10,7 @@ export class ConfigManager {
   private tools: typeof SUPPORTED_TOOLS;
 
   constructor() {
-    this.configDir = path.join(os.homedir(), '.config', 'agent-profiles');
+    this.configDir = path.join(os.homedir(), '.config', 'agentenvs');
     this.tools = SUPPORTED_TOOLS;
   }
 

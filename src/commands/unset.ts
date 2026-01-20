@@ -25,7 +25,7 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
   }
 
   const cwd = process.cwd();
-  const managedEnvrcPath = path.join(cwd, '.envrc.agent-profiles');
+  const managedEnvrcPath = path.join(cwd, '.envrc.agent');
   let managedContent = '';
   try {
     managedContent = await fs.readFile(managedEnvrcPath, 'utf-8');

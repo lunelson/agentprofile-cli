@@ -1,10 +1,10 @@
 {
-  "name": "agent-profiles",
+  "name": "agentenv-cli",
   "version": "1.0.0",
   "description": "",
   "main": "dist/index.js",
   "bin": {
-    "agent-profiles": "./dist/index.js"
+    "agentenv": "./dist/index.js"
   },
   "type": "module",
   "scripts": {
