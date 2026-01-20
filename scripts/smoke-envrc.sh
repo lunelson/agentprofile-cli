@@ -12,6 +12,9 @@ fi
 tmp_dir="$(mktemp -d /tmp/agentenv-smoke.XXXXXX)"
 trap 'rm -rf "${tmp_dir}"' EXIT
 
+# Isolate config directory for testing (don't touch real user config)
+export AGENTENV_CONFIG_DIR="${tmp_dir}/config"
+
 run_cli() {
   (cd "${tmp_dir}" && ${CLI_CMD} "$@")
 }
@@ -72,7 +75,9 @@ run_cli set claude eager-tesla
 assert_contains "${tmp_dir}/.envrc" "agentenv:begin"
 assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent"
 assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="$HOME/.config/agentenvs/claude/eager-tesla"'
+# Note: Path uses tmp_dir since AGENTENV_CONFIG_DIR is set to tmp_dir/config
+assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="'
+assert_contains "${tmp_dir}/.envrc.agent" '/config/envs/claude/eager-tesla"'
 
 run_cli set opencode vibrant-curie
 

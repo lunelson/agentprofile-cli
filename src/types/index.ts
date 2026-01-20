@@ -15,6 +15,10 @@ export interface Config {
   tools: Record<string, ToolDefinition>;
 }
 
+export interface CliConfig {
+  envsDir?: string;  // Path to envs directory (relative to configDir or absolute)
+}
+
 export const SUPPORTED_TOOLS: Record<string, ToolDefinition> = {
   claude: {
     envVar: 'CLAUDE_CONFIG_DIR',

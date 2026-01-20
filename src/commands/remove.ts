@@ -39,7 +39,7 @@ export async function removeCommand(agent: string, name?: string) {
   }
 
   // Check profile exists
-  const profileDir = path.join(config.getConfigDir(), agent, resolvedName);
+  const profileDir = path.join(config.getEnvsDir(), agent, resolvedName);
   try {
     await fs.access(profileDir);
   } catch {

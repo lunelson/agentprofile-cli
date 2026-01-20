@@ -3,6 +3,7 @@ import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { ensureBootstrapBlock, updateAgentBlock } from '../lib/envrc.js';
 import { validateProfileName } from '../lib/validation.js';
@@ -14,8 +15,15 @@ type SetOptions = {
   allow?: boolean;
 };
 
-function profileEnvPath(agent: string, name: string) {
-  return `$HOME/.config/agentenvs/${agent}/${name}`;
+/**
+ * Convert an absolute path to a shell-portable path using $HOME
+ */
+function toShellPath(absolutePath: string): string {
+  const home = os.homedir();
+  if (absolutePath.startsWith(home)) {
+    return absolutePath.replace(home, '$HOME');
+  }
+  return absolutePath;
 }
 
 function runDirenvAllow() {
@@ -96,12 +104,12 @@ export async function setCommand(
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
   const managedEnvrcPath = path.join(cwd, '.envrc.agent');
-  const profileDir = path.join(config.getConfigDir(), agent, resolvedName);
-  
+  const profileDir = path.join(config.getEnvsDir(), agent, resolvedName);
+
   try {
     await fs.access(profileDir);
   } catch {
-    console.error(color.red(`Profile '${name}' not found for agent '${agent}'`));
+    console.error(color.red(`Profile '${resolvedName}' not found for agent '${agent}'`));
     process.exit(1);
   }
 
@@ -123,7 +131,7 @@ export async function setCommand(
   }
 
   const envVar = SUPPORTED_TOOLS[agent].envVar;
-  const profilePath = profileEnvPath(agent, resolvedName);
+  const profilePath = toShellPath(profileDir);
   const nextManaged = updateAgentBlock(managedContent, agent, envVar, profilePath);
   await fs.writeFile(managedEnvrcPath, nextManaged);
 
