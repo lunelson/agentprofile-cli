@@ -38,8 +38,9 @@ export async function addCommand(agent: string, name?: string) {
   try {
     const path = await config.createProfile(agent, name);
     outro(`Profile created at ${color.cyan(path)}`);
-  } catch (error: any) {
-    console.error(color.red(error.message));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(color.red(message));
     process.exit(1);
   }
 }

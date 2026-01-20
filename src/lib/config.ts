@@ -86,7 +86,7 @@ export class ConfigManager {
       await fs.access(configPath);
     } catch {
       const defaultConfig: CliConfig = {
-        envsDir: './envs'
+        envsDir: './envs',
       };
       await fs.writeFile(configPath, JSON.stringify(defaultConfig, null, 2));
       this.cliConfig = defaultConfig;
@@ -156,13 +156,10 @@ export class ConfigManager {
       name,
       agent,
       description,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
     };
 
-    await fs.writeFile(
-      path.join(profileDir, 'meta.json'),
-      JSON.stringify(meta, null, 2)
-    );
+    await fs.writeFile(path.join(profileDir, 'meta.json'), JSON.stringify(meta, null, 2));
 
     return profileDir;
   }

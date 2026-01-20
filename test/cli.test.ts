@@ -16,4 +16,3 @@ describe('agentenv CLI', () => {
     expect(stdout).toMatch(/\d+\.\d+\.\d+/);
   });
 });
-

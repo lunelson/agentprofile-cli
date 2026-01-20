@@ -13,7 +13,7 @@ export async function editCommand(agent: string, name: string) {
 
   const config = new ConfigManager();
   const profileDir = path.join(config.getEnvsDir(), agent, name);
-  
+
   const editor = process.env.EDITOR;
   if (editor) {
     const child = spawn(editor, [profileDir], { stdio: 'inherit' });
@@ -24,10 +24,7 @@ export async function editCommand(agent: string, name: string) {
   }
 
   const platform = process.platform;
-  const openCommand =
-    platform === 'darwin' ? 'open' :
-    platform === 'linux' ? 'xdg-open' :
-    null;
+  const openCommand = platform === 'darwin' ? 'open' : platform === 'linux' ? 'xdg-open' : null;
 
   if (!openCommand) {
     console.log(profileDir);

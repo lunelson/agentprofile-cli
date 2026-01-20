@@ -16,18 +16,18 @@ export interface Config {
 }
 
 export interface CliConfig {
-  envsDir?: string;  // Path to envs directory (relative to configDir or absolute)
+  envsDir?: string; // Path to envs directory (relative to configDir or absolute)
 }
 
 export const SUPPORTED_TOOLS: Record<string, ToolDefinition> = {
   claude: {
     envVar: 'CLAUDE_CONFIG_DIR',
     xdgCompliant: false,
-    description: 'Claude Code'
+    description: 'Claude Code',
   },
   opencode: {
     envVar: 'OPENCODE_CONFIG_DIR',
     xdgCompliant: true,
-    description: 'OpenCode'
-  }
+    description: 'OpenCode',
+  },
 };

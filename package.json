@@ -33,6 +33,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "start": "tsx src/index.ts",
     "smoke": "./scripts/smoke-envrc.sh",
     "lint": "eslint src/",

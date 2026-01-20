@@ -28,5 +28,7 @@ export async function setupCommand() {
   await config.ensureConfigDir();
   s.stop('Directory structure created');
 
-  outro(`Setup complete! Run ${color.cyan("'agentenv add <agent>'")} to create your first profile.`);
+  outro(
+    `Setup complete! Run ${color.cyan("'agentenv add <agent>'")} to create your first profile.`
+  );
 }

@@ -41,6 +41,6 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
     outro(`Unset ${agent} profile (direnv allowed).`);
   } else {
     outro(`Unset ${agent} profile.`);
-    console.log(color.dim('Run \'direnv allow\' to apply changes.'));
+    console.log(color.dim("Run 'direnv allow' to apply changes."));
   }
 }

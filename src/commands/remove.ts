@@ -24,11 +24,11 @@ export async function removeCommand(agent: string, name?: string) {
   if (!resolvedName) {
     const response = await select({
       message: 'Select a profile to remove:',
-      options: profiles.map(p => ({
+      options: profiles.map((p) => ({
         value: p.name,
         label: p.name,
-        hint: p.description
-      }))
+        hint: p.description,
+      })),
     });
 
     if (isCancel(response)) {
@@ -63,4 +63,3 @@ export async function removeCommand(agent: string, name?: string) {
 
   outro(`Deleted profile ${color.cyan(resolvedName)} for ${agent}.`);
 }
-

@@ -29,7 +29,7 @@ ${BOOTSTRAP_END}`;
 
 function normalizeHeader(content: string) {
   const trimmedStart = content.trimStart();
-  let next = trimmedStart.startsWith(HEADER)
+  const next = trimmedStart.startsWith(HEADER)
     ? trimmedStart
     : `${HEADER}\n${trimmedStart ? `\n${trimmedStart}` : ''}`;
   return ensureEndsWithNewline(next);
