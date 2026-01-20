@@ -3,6 +3,7 @@ import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
 import { validateProfileName } from '../lib/validation.js';
+import { generateName } from '@criblinc/docker-names';
 
 export async function addCommand(agent: string, name?: string) {
   if (!SUPPORTED_TOOLS[agent]) {
@@ -11,9 +12,11 @@ export async function addCommand(agent: string, name?: string) {
   }
 
   if (!name) {
+    const suggestedName = generateName();
     const response = await text({
       message: 'Enter profile name:',
-      placeholder: 'work-client-a',
+      placeholder: suggestedName,
+      initialValue: suggestedName,
       validate(value) {
         return validateProfileName(value) || undefined;
       },

@@ -2,6 +2,10 @@
   "name": "agentenv-cli",
   "version": "1.0.0",
   "description": "",
+  "repository": {
+    "url": "git@github.com:lunelson/agentenv-cli.git",
+    "type": "git"
+  },
   "main": "dist/index.js",
   "bin": {
     "agentenv": "./dist/index.js"

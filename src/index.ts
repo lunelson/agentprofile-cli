@@ -11,6 +11,7 @@ import { setupCommand } from './commands/setup.js';
 import { listCommand } from './commands/list.js';
 import { addCommand } from './commands/add.js';
 import { editCommand } from './commands/edit.js';
+import { removeCommand } from './commands/remove.js';
 import { setCommand } from './commands/set.js';
 import { unsetCommand } from './commands/unset.js';
 
@@ -41,6 +42,13 @@ program.command('edit')
   .argument('<agent>', 'Agent name')
   .argument('<name>', 'Profile name')
   .action(editCommand);
+
+program.command('remove')
+  .alias('rm')
+  .description('Remove a profile')
+  .argument('<agent>', 'Agent name (claude/opencode)')
+  .argument('[name]', 'Profile name')
+  .action(removeCommand);
 
 program.command('set')
   .description('Set the active profile for the current directory')
