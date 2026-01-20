@@ -7,13 +7,13 @@ import { promisify } from 'node:util';
 const execAsync = promisify(exec);
 
 export async function setupCommand() {
-  intro(color.bgCyan(' Agent Profiles Setup '));
-  
+  intro(color.bgCyan(' Agentenv Setup '));
+
   const s = spinner();
   const config = new ConfigManager();
-  
+
   s.start('Checking dependencies');
-  
+
   // Check direnv
   try {
     await execAsync('direnv --version');
@@ -28,16 +28,5 @@ export async function setupCommand() {
   await config.ensureConfigDir();
   s.stop('Directory structure created');
 
-  s.start('Creating default profiles');
-  const tools = ['claude', 'opencode'];
-  for (const tool of tools) {
-    try {
-      await config.createProfile(tool, 'default', `Default ${tool} profile`);
-    } catch (error) {
-      // Ignore if exists
-    }
-  }
-  s.stop('Default profiles created');
-
-  outro('Setup complete! You can now use agent-profiles.');
+  outro(`Setup complete! Run ${color.cyan("'agentenv add <agent>'")} to create your first profile.`);
 }

@@ -63,18 +63,18 @@ assert_not_contains() {
   fi
 }
 
-# Create default profiles for testing
-run_cli add claude default
-run_cli add opencode default
+# Create test profiles (using Docker-style names)
+run_cli add claude eager-tesla
+run_cli add opencode vibrant-curie
 
-run_cli set claude default
+run_cli set claude eager-tesla
 
 assert_contains "${tmp_dir}/.envrc" "agentenv:begin"
 assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent"
 assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="$HOME/.config/agentenvs/claude/default"'
+assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="$HOME/.config/agentenvs/claude/eager-tesla"'
 
-run_cli set opencode default
+run_cli set opencode vibrant-curie
 
 assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin claude"
 assert_contains "${tmp_dir}/.envrc.agent" "agentenv:begin opencode"

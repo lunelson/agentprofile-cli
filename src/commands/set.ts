@@ -1,4 +1,4 @@
-import { outro, select, isCancel, cancel } from '@clack/prompts';
+import { outro, select, text, isCancel, cancel, note } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
@@ -8,6 +8,7 @@ import { ensureBootstrapBlock, updateAgentBlock } from '../lib/envrc.js';
 import { validateProfileName } from '../lib/validation.js';
 import { spawn } from 'node:child_process';
 import { getDirenvHookHint, isDirenvHookLoaded } from '../lib/direnv.js';
+import { generateName } from '@criblinc/docker-names';
 
 type SetOptions = {
   allow?: boolean;
@@ -42,25 +43,44 @@ export async function setCommand(
   if (!resolvedName) {
     const profiles = await config.getProfiles(agent);
     if (profiles.length === 0) {
-      console.error(color.red(`No profiles found for ${agent}`));
-      console.log(color.dim(`Run 'agentenv add ${agent}' to create one.`));
-      process.exit(1);
-    }
+      // No profiles exist - prompt to create one
+      note(`No profiles found for ${agent}. Let's create one.`, 'New Profile');
 
-    const response = await select({
-      message: 'Select a profile to activate:',
-      options: profiles.map(p => ({
-        value: p.name,
-        label: p.name,
-        hint: p.description
-      }))
-    });
+      const suggestedName = generateName();
+      const nameResponse = await text({
+        message: 'Enter a name for this profile:',
+        placeholder: suggestedName,
+        initialValue: suggestedName,
+        validate(value) {
+          return validateProfileName(value) || undefined;
+        },
+      });
 
-    if (isCancel(response)) {
-      cancel('Operation cancelled.');
-      process.exit(0);
+      if (isCancel(nameResponse)) {
+        cancel('Operation cancelled.');
+        process.exit(0);
+      }
+
+      const newName = nameResponse as string;
+      await config.createProfile(agent, newName);
+      note(`Created profile ${color.cyan(newName)}`, 'Profile Created');
+      resolvedName = newName;
+    } else {
+      const response = await select({
+        message: 'Select a profile to activate:',
+        options: profiles.map(p => ({
+          value: p.name,
+          label: p.name,
+          hint: p.description
+        }))
+      });
+
+      if (isCancel(response)) {
+        cancel('Operation cancelled.');
+        process.exit(0);
+      }
+      resolvedName = response as string;
     }
-    resolvedName = response as string;
   } else {
     const validationError = validateProfileName(resolvedName);
     if (validationError) {
