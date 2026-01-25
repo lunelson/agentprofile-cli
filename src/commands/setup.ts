@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 const execAsync = promisify(exec);
 
 export async function setupCommand() {
-  intro(color.bgCyan(' Agentenv Setup '));
+  intro(color.bgCyan(' Agentprofile Setup '));
 
   const s = spinner();
   const config = new ConfigManager();
@@ -29,6 +29,6 @@ export async function setupCommand() {
   s.stop('Directory structure created');
 
   outro(
-    `Setup complete! Run ${color.cyan("'agentenv add <agent>'")} to create your first profile.`
+    `Setup complete! Run ${color.cyan("'agentprofile add <agent>'")} to create your first profile.`
   );
 }

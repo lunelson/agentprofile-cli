@@ -1,17 +1,17 @@
-# agentenv-cli
+# agentprofile-cli
 
 Manage configuration profiles for LLM agent tools via direnv.
 
 ## Install
 
 ```sh
-npm install -g agentenv-cli
+npm install -g agentprofile-cli
 ```
 
 ## Usage
 
 ```sh
-agentenv --help
+agentprofile --help
 ```
 
 ## Development

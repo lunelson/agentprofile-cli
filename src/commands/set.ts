@@ -100,7 +100,7 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
   const managedEnvrcPath = path.join(cwd, '.envrc.agent');
-  const profileDir = path.join(config.getEnvsDir(), agent, resolvedName);
+  const profileDir = path.join(config.getProfilesDir(), agent, resolvedName);
 
   try {
     await fs.access(profileDir);

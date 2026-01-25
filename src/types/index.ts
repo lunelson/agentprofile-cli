@@ -16,7 +16,7 @@ export interface Config {
 }
 
 export interface CliConfig {
-  envsDir?: string; // Path to envs directory (relative to configDir or absolute)
+  profilesDir?: string; // Path to profiles directory (relative to configDir or absolute)
 }
 
 export const SUPPORTED_TOOLS: Record<string, ToolDefinition> = {

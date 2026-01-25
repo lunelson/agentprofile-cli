@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { execa } from 'execa';
 
-describe('agentenv CLI', () => {
+describe('agentprofile CLI', () => {
   it('should show help', async () => {
     const { stdout } = await execa('npx', ['tsx', 'src/index.ts', '--help']);
     expect(stdout).toContain('Manage configuration profiles for LLM agent tools');

@@ -1,5 +1,5 @@
 {
-  "name": "agentenv-cli",
+  "name": "agentprofile-cli",
   "version": "1.0.0",
   "description": "Manage configuration profiles for LLM agent tools via direnv",
   "author": {
@@ -8,7 +8,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lunelson/agentenv-cli.git"
+    "url": "git+https://github.com/lunelson/agentprofile-cli.git"
   },
   "keywords": [
     "cli",
@@ -21,7 +21,7 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "agentenv": "./dist/index.js"
+    "agentprofile": "./dist/index.js"
   },
   "files": [
     "dist"

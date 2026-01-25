@@ -1,5 +1,5 @@
-const BOOTSTRAP_BEGIN = '### agentenv:begin';
-const BOOTSTRAP_END = '### agentenv:end';
+const BOOTSTRAP_BEGIN = '### agentprofile:begin';
+const BOOTSTRAP_END = '### agentprofile:end';
 const HEADER = '# tool-generated; do not edit';
 
 function escapeRegExp(value: string) {
@@ -41,8 +41,8 @@ export function updateAgentBlock(
   envVar: string,
   profilePath: string
 ) {
-  const begin = `### agentenv:begin ${agent}`;
-  const end = `### agentenv:end ${agent}`;
+  const begin = `### agentprofile:begin ${agent}`;
+  const end = `### agentprofile:end ${agent}`;
   const block = `${begin}
 export ${envVar}="${profilePath}"
 ${end}`;
@@ -60,8 +60,8 @@ ${end}`;
 }
 
 export function removeAgentBlock(content: string, agent: string) {
-  const begin = `### agentenv:begin ${agent}`;
-  const end = `### agentenv:end ${agent}`;
+  const begin = `### agentprofile:begin ${agent}`;
+  const end = `### agentprofile:end ${agent}`;
   const blockRegex = new RegExp(`${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}\\n?`, 'g');
   let next = content.replace(blockRegex, '');
   next = next.replace(/\n{3,}/g, '\n\n').trim();
