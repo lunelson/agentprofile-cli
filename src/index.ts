@@ -21,7 +21,7 @@ program
   .description('Manage configuration profiles for LLM agent tools')
   .version(version);
 
-program.command('setup').description('Initialize the agent-profiles system').action(setupCommand);
+program.command('setup').description('Initialize the agentprofile system').action(setupCommand);
 
 program
   .command('list')
