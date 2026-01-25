@@ -77,7 +77,7 @@ assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent"
 assert_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin claude"
 # Note: Path uses tmp_dir since AGENTPROFILE_CONFIG_DIR is set to tmp_dir/config
 assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="'
-assert_contains "${tmp_dir}/.envrc.agent" '/config/profiles/claude/eager-tesla"'
+assert_contains "${tmp_dir}/.envrc.agent" '/config/claude/eager-tesla"'
 
 run_cli set opencode vibrant-curie
 

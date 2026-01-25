@@ -5,10 +5,10 @@ import { CliConfig, Meta, SUPPORTED_TOOLS } from '../types/index.js';
 import { validateProfileName } from './validation.js';
 import { getAgentGitignore } from './gitignore.js';
 
-// Resolution order for profilesDir:
-// 1. AGENTPROFILE_PROFILES_DIR environment variable
-// 2. config.json profilesDir setting
-// 3. Default: ./profiles (relative to configDir)
+// Resolution order for contentDir:
+// 1. AGENTPROFILE_CONTENT_DIR environment variable
+// 2. config.json contentDir setting
+// 3. Default: same as configDir
 
 function getXdgConfigHome(): string {
   return process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
@@ -24,33 +24,33 @@ function getDefaultConfigDir(): string {
 
 export class ConfigManager {
   private configDir: string;
-  private profilesDir: string;
+  private contentDir: string;
   private tools: typeof SUPPORTED_TOOLS;
   private cliConfig: CliConfig | null = null;
 
   constructor() {
     this.configDir = getDefaultConfigDir();
     this.tools = SUPPORTED_TOOLS;
-    // profilesDir will be resolved lazily or after loading config
-    this.profilesDir = this.resolveProfilesDir();
+    // contentDir will be resolved lazily or after loading config
+    this.contentDir = this.resolveContentDir();
   }
 
-  private resolveProfilesDir(): string {
+  private resolveContentDir(): string {
     // 1. Environment variable takes precedence
-    if (process.env.AGENTPROFILE_PROFILES_DIR) {
-      return process.env.AGENTPROFILE_PROFILES_DIR;
+    if (process.env.AGENTPROFILE_CONTENT_DIR) {
+      return process.env.AGENTPROFILE_CONTENT_DIR;
     }
     // 2. Config file setting (if loaded)
-    if (this.cliConfig?.profilesDir) {
-      const configuredDir = this.cliConfig.profilesDir;
+    if (this.cliConfig?.contentDir) {
+      const configuredDir = this.cliConfig.contentDir;
       // If relative path, resolve relative to configDir
       if (!path.isAbsolute(configuredDir)) {
         return path.join(this.configDir, configuredDir);
       }
       return configuredDir;
     }
-    // 3. Default: ./profiles subdirectory
-    return path.join(this.configDir, 'profiles');
+    // 3. Default: same as configDir
+    return this.configDir;
   }
 
   private async loadCliConfig(): Promise<CliConfig> {
@@ -65,15 +65,15 @@ export class ConfigManager {
 
   async init(): Promise<void> {
     this.cliConfig = await this.loadCliConfig();
-    this.profilesDir = this.resolveProfilesDir();
+    this.contentDir = this.resolveContentDir();
   }
 
   getConfigDir(): string {
     return this.configDir;
   }
 
-  getProfilesDir(): string {
-    return this.profilesDir;
+  getContentDir(): string {
+    return this.contentDir;
   }
 
   async ensureConfigDir(): Promise<void> {
@@ -85,20 +85,18 @@ export class ConfigManager {
     try {
       await fs.access(configPath);
     } catch {
-      const defaultConfig: CliConfig = {
-        profilesDir: './profiles',
-      };
+      const defaultConfig: CliConfig = {};
       await fs.writeFile(configPath, JSON.stringify(defaultConfig, null, 2));
       this.cliConfig = defaultConfig;
-      this.profilesDir = this.resolveProfilesDir();
+      this.contentDir = this.resolveContentDir();
     }
 
-    // Create profiles directory
-    await fs.mkdir(this.profilesDir, { recursive: true });
+    // Create content directory (may be same as configDir)
+    await fs.mkdir(this.contentDir, { recursive: true });
 
-    // Create tool directories inside profiles
+    // Create tool directories inside content dir
     for (const tool of Object.keys(this.tools)) {
-      const toolDir = path.join(this.profilesDir, tool);
+      const toolDir = path.join(this.contentDir, tool);
       await fs.mkdir(toolDir, { recursive: true });
       await this.ensureAgentGitignore(toolDir, tool);
     }
@@ -118,7 +116,7 @@ export class ConfigManager {
   }
 
   async getProfiles(agent: string): Promise<Meta[]> {
-    const agentDir = path.join(this.profilesDir, agent);
+    const agentDir = path.join(this.contentDir, agent);
     try {
       const entries = await fs.readdir(agentDir, { withFileTypes: true });
       const profiles: Meta[] = [];
@@ -149,7 +147,7 @@ export class ConfigManager {
       throw new Error(validationError);
     }
 
-    const profileDir = path.join(this.profilesDir, agent, name);
+    const profileDir = path.join(this.contentDir, agent, name);
     await fs.mkdir(profileDir, { recursive: true });
 
     const meta: Meta = {
