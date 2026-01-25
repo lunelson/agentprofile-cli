@@ -12,6 +12,7 @@ export async function editCommand(agent: string, name: string) {
   }
 
   const config = new ConfigManager();
+  await config.init();
   const profileDir = path.join(config.getContentDir(), agent, name);
 
   const editor = process.env.EDITOR;

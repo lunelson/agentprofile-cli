@@ -12,6 +12,7 @@ export async function removeCommand(agent: string, name?: string) {
   }
 
   const config = new ConfigManager();
+  await config.init();
   const profiles = await config.getProfiles(agent);
 
   if (profiles.length === 0) {

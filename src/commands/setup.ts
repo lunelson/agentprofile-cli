@@ -11,6 +11,7 @@ export async function setupCommand() {
 
   const s = spinner();
   const config = new ConfigManager();
+  await config.init();
 
   s.start('Checking dependencies');
 

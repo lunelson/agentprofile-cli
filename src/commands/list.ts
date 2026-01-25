@@ -4,6 +4,7 @@ import color from 'picocolors';
 
 export async function listCommand(agent?: string) {
   const config = new ConfigManager();
+  await config.init();
 
   if (agent && !SUPPORTED_TOOLS[agent]) {
     console.error(color.red(`Unsupported agent: ${agent}`));

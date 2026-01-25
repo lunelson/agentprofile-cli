@@ -35,6 +35,7 @@ export async function addCommand(agent: string, name?: string) {
   }
 
   const config = new ConfigManager();
+  await config.init();
   try {
     const path = await config.createProfile(agent, name);
     outro(`Profile created at ${color.cyan(path)}`);

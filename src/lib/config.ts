@@ -84,12 +84,16 @@ export class ConfigManager {
     const configPath = path.join(this.configDir, 'config.json');
     try {
       await fs.access(configPath);
+      // If config already exists, load it so contentDir reflects config.json.
+      this.cliConfig = await this.loadCliConfig();
     } catch {
       const defaultConfig: CliConfig = {};
       await fs.writeFile(configPath, JSON.stringify(defaultConfig, null, 2));
       this.cliConfig = defaultConfig;
-      this.contentDir = this.resolveContentDir();
     }
+
+    // Re-resolve content dir after loading/creating config.json.
+    this.contentDir = this.resolveContentDir();
 
     // Create content directory (may be same as configDir)
     await fs.mkdir(this.contentDir, { recursive: true });

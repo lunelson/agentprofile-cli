@@ -14,7 +14,10 @@ function runDirenvAllow() {
   return new Promise<void>((resolve, reject) => {
     const child = spawn('direnv', ['allow'], { stdio: 'inherit' });
     child.on('error', reject);
-    child.on('exit', () => resolve());
+    child.on('exit', (code) => {
+      if (code === 0) return resolve();
+      reject(new Error(`direnv allow failed with exit code ${code ?? 'unknown'}`));
+    });
   });
 }
 
@@ -37,8 +40,14 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
   await fs.writeFile(managedEnvrcPath, nextManaged);
 
   if (options?.allow) {
-    await runDirenvAllow();
-    outro(`Unset ${agent} profile (direnv allowed).`);
+    try {
+      await runDirenvAllow();
+      outro(`Unset ${agent} profile (direnv allowed).`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(color.red(message));
+      process.exit(1);
+    }
   } else {
     outro(`Unset ${agent} profile.`);
     console.log(color.dim("Run 'direnv allow' to apply changes."));

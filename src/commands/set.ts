@@ -30,7 +30,10 @@ function runDirenvAllow() {
   return new Promise<void>((resolve, reject) => {
     const child = spawn('direnv', ['allow'], { stdio: 'inherit' });
     child.on('error', reject);
-    child.on('exit', () => resolve());
+    child.on('exit', (code) => {
+      if (code === 0) return resolve();
+      reject(new Error(`direnv allow failed with exit code ${code ?? 'unknown'}`));
+    });
   });
 }
 
@@ -43,6 +46,7 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   }
 
   const config = new ConfigManager();
+  await config.init();
 
   if (!resolvedName) {
     const profiles = await config.getProfiles(agent);
@@ -132,8 +136,14 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   await fs.writeFile(managedEnvrcPath, nextManaged);
 
   if (resolvedOptions?.allow) {
-    await runDirenvAllow();
-    outro(`Activated ${color.cyan(resolvedName)} profile for ${agent} (direnv allowed).`);
+    try {
+      await runDirenvAllow();
+      outro(`Activated ${color.cyan(resolvedName)} profile for ${agent} (direnv allowed).`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(color.red(message));
+      process.exit(1);
+    }
   } else {
     outro(`Activated ${color.cyan(resolvedName)} profile for ${agent}.`);
     console.log(color.dim("Run 'direnv allow' to apply changes."));
