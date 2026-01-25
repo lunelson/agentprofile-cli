@@ -3,7 +3,12 @@ import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { removeAgentBlock } from '../lib/envrc.js';
+import {
+  ensureBootstrapBlock,
+  removeAgentBlock,
+  MANAGED_ENVRC_FILENAME,
+  LEGACY_MANAGED_ENVRC_FILENAME,
+} from '../lib/envrc.js';
 import { spawn } from 'node:child_process';
 
 type UnsetOptions = {
@@ -21,6 +26,38 @@ function runDirenvAllow() {
   });
 }
 
+async function resolveManagedEnvrcPath(cwd: string) {
+  const nextPath = path.join(cwd, MANAGED_ENVRC_FILENAME);
+  const legacyPath = path.join(cwd, LEGACY_MANAGED_ENVRC_FILENAME);
+
+  try {
+    await fs.access(nextPath);
+    return nextPath;
+  } catch {
+    // Continue
+  }
+
+  // Migrate old filename -> new filename (best-effort)
+  try {
+    await fs.access(legacyPath);
+    try {
+      await fs.rename(legacyPath, nextPath);
+    } catch {
+      try {
+        const legacyContent = await fs.readFile(legacyPath, 'utf-8');
+        await fs.writeFile(nextPath, legacyContent);
+        await fs.unlink(legacyPath);
+      } catch {
+        // If migration fails, we'll fall back to an empty file.
+      }
+    }
+  } catch {
+    // No legacy file
+  }
+
+  return nextPath;
+}
+
 export async function unsetCommand(agent: string, options?: UnsetOptions) {
   if (!SUPPORTED_TOOLS[agent]) {
     console.error(color.red(`Unsupported agent: ${agent}`));
@@ -28,7 +65,17 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
   }
 
   const cwd = process.cwd();
-  const managedEnvrcPath = path.join(cwd, '.envrc.agent');
+  const envrcPath = path.join(cwd, '.envrc');
+  // If .envrc exists, keep the tool-managed bootstrap block up-to-date.
+  try {
+    const envrcContent = await fs.readFile(envrcPath, 'utf-8');
+    const nextEnvrc = ensureBootstrapBlock(envrcContent);
+    await fs.writeFile(envrcPath, nextEnvrc);
+  } catch {
+    // No .envrc to update
+  }
+
+  const managedEnvrcPath = await resolveManagedEnvrcPath(cwd);
   let managedContent = '';
   try {
     managedContent = await fs.readFile(managedEnvrcPath, 'utf-8');

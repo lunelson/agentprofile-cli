@@ -5,7 +5,12 @@ import color from 'picocolors';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { ensureBootstrapBlock, updateAgentBlock } from '../lib/envrc.js';
+import {
+  ensureBootstrapBlock,
+  updateAgentBlock,
+  MANAGED_ENVRC_FILENAME,
+  LEGACY_MANAGED_ENVRC_FILENAME,
+} from '../lib/envrc.js';
 import { validateProfileName } from '../lib/validation.js';
 import { spawn } from 'node:child_process';
 import { getDirenvHookHint, isDirenvHookLoaded } from '../lib/direnv.js';
@@ -35,6 +40,38 @@ function runDirenvAllow() {
       reject(new Error(`direnv allow failed with exit code ${code ?? 'unknown'}`));
     });
   });
+}
+
+async function resolveManagedEnvrcPath(cwd: string) {
+  const nextPath = path.join(cwd, MANAGED_ENVRC_FILENAME);
+  const legacyPath = path.join(cwd, LEGACY_MANAGED_ENVRC_FILENAME);
+
+  try {
+    await fs.access(nextPath);
+    return nextPath;
+  } catch {
+    // Continue
+  }
+
+  // Migrate old filename -> new filename (best-effort)
+  try {
+    await fs.access(legacyPath);
+    try {
+      await fs.rename(legacyPath, nextPath);
+    } catch {
+      try {
+        const legacyContent = await fs.readFile(legacyPath, 'utf-8');
+        await fs.writeFile(nextPath, legacyContent);
+        await fs.unlink(legacyPath);
+      } catch {
+        // If migration fails, we'll fall back to an empty file.
+      }
+    }
+  } catch {
+    // No legacy file
+  }
+
+  return nextPath;
 }
 
 export async function setCommand(agent: string, name?: string | SetOptions, options?: SetOptions) {
@@ -103,7 +140,7 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
 
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
-  const managedEnvrcPath = path.join(cwd, '.envrc.agent');
+  const managedEnvrcPath = await resolveManagedEnvrcPath(cwd);
   const profileDir = path.join(config.getContentDir(), agent, resolvedName);
 
   try {

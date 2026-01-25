@@ -2,6 +2,9 @@ const BOOTSTRAP_BEGIN = '### agentprofile:begin';
 const BOOTSTRAP_END = '### agentprofile:end';
 const HEADER = '# tool-generated; do not edit';
 
+export const MANAGED_ENVRC_FILENAME = '.envrc.agentprofile';
+export const LEGACY_MANAGED_ENVRC_FILENAME = '.envrc.agent';
+
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -12,8 +15,8 @@ function ensureEndsWithNewline(content: string) {
 
 export function ensureBootstrapBlock(content: string) {
   const block = `${BOOTSTRAP_BEGIN}
-watch_file .envrc.agent
-source_env_if_exists .envrc.agent
+	watch_file ${MANAGED_ENVRC_FILENAME}
+	source_env_if_exists ${MANAGED_ENVRC_FILENAME}
 ${BOOTSTRAP_END}`;
   const blockRegex = new RegExp(
     `${escapeRegExp(BOOTSTRAP_BEGIN)}[\\s\\S]*?${escapeRegExp(BOOTSTRAP_END)}`

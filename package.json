@@ -34,6 +34,7 @@
     "test:watch": "vitest",
     "build": "tsc",
     "prepack": "npm run build",
+    "prepublishOnly": "npm test",
     "typecheck": "tsc --noEmit",
     "start": "tsx src/index.ts",
     "release": "np",

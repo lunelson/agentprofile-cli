@@ -73,20 +73,20 @@ run_cli add opencode vibrant-curie
 run_cli set claude eager-tesla
 
 assert_contains "${tmp_dir}/.envrc" "agentprofile:begin"
-assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agent"
-assert_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin claude"
+assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agentprofile"
+assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
 # Note: Path uses tmp_dir since AGENTPROFILE_CONFIG_DIR is set to tmp_dir/config
-assert_contains "${tmp_dir}/.envrc.agent" 'CLAUDE_CONFIG_DIR="'
-assert_contains "${tmp_dir}/.envrc.agent" '/config/claude/eager-tesla"'
+assert_contains "${tmp_dir}/.envrc.agentprofile" 'CLAUDE_CONFIG_DIR="'
+assert_contains "${tmp_dir}/.envrc.agentprofile" '/config/claude/eager-tesla"'
 
 run_cli set opencode vibrant-curie
 
-assert_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin opencode"
+assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
+assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin opencode"
 
 run_cli unset claude
 
-assert_not_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin claude"
-assert_contains "${tmp_dir}/.envrc.agent" "agentprofile:begin opencode"
+assert_not_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
+assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin opencode"
 
 echo "Smoke test passed: ${tmp_dir}"

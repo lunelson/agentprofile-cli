@@ -30,7 +30,7 @@ Agentprofile writes a small bootstrap block into your project’s `.envrc`, and 
 In the project directory where you run `agentprofile set …`, it creates/updates:
 
 - `./.envrc` — contains a small `agentprofile` bootstrap block
-- `./.envrc.agent` — tool-generated file containing per-agent export blocks
+- `./.envrc.agentprofile` — tool-generated file containing per-agent export blocks
 
 Only the section between `### agentprofile:begin` and `### agentprofile:end` in `.envrc` is owned by this tool.
 
@@ -59,7 +59,7 @@ agentprofile setup
 agentprofile add claude work
 agentprofile add opencode personal
 
-# 3) In a project directory, activate a profile (writes .envrc and .envrc.agent)
+# 3) In a project directory, activate a profile (writes .envrc and .envrc.agentprofile)
 cd /path/to/your/repo
 agentprofile set claude work --allow
 
@@ -83,7 +83,7 @@ If your shell isn’t hooked into `direnv`, `.envrc` won’t be evaluated automa
 Whenever `.envrc` changes, `direnv` requires an explicit trust step:
 
 - Run `direnv allow` in the project directory
-- Or use `--allow` on commands that modify `.envrc`/`.envrc.agent`:
+- Or use `--allow` on commands that modify `.envrc`/`.envrc.agentprofile`:
   - `agentprofile set … --allow`
   - `agentprofile unset … --allow`
 
@@ -98,8 +98,8 @@ That’s fine: agentprofile only owns the section between `### agentprofile:begi
 
 This is project/team-dependent, but common patterns are:
 
-- Commit `./.envrc` (it’s typically small; agentprofile’s block just watches and sources `./.envrc.agent`)
-- Treat `./.envrc.agent` as **generated**:
+- Commit `./.envrc` (it’s typically small; agentprofile’s block just watches and sources `./.envrc.agentprofile`)
+- Treat `./.envrc.agentprofile` as **generated**:
   - It uses `$HOME` when it can, but may still be machine-specific if you override `AGENTPROFILE_CONFIG_DIR`/`AGENTPROFILE_CONTENT_DIR`
   - If your team shares one convention, committing it may be OK
   - Otherwise, add it to `.gitignore` and have each developer run `agentprofile set …` locally
@@ -112,9 +112,9 @@ When things look wrong, these checks usually pinpoint the issue quickly:
    - Re-enter the directory (or run `direnv reload`)
 2. **Inspect the files**
    - `./.envrc` should contain the `agentprofile` bootstrap block:
-     - `watch_file .envrc.agent`
-     - `source_env_if_exists .envrc.agent`
-   - `./.envrc.agent` should contain blocks like:
+     - `watch_file .envrc.agentprofile`
+     - `source_env_if_exists .envrc.agentprofile`
+   - `./.envrc.agentprofile` should contain blocks like:
      - `### agentprofile:begin claude`
      - `export CLAUDE_CONFIG_DIR="..."`
 3. **Verify the env vars are present**
@@ -130,14 +130,14 @@ When things look wrong, these checks usually pinpoint the issue quickly:
 If you want to stop using agentprofile in a given project:
 
 1. Remove the tool-managed blocks:
-   - Delete the `### agentprofile:begin …` / `### agentprofile:end …` blocks from `./.envrc.agent`
+   - Delete the `### agentprofile:begin …` / `### agentprofile:end …` blocks from `./.envrc.agentprofile`
    - Delete the bootstrap block between `### agentprofile:begin` / `### agentprofile:end` from `./.envrc`
 2. Optionally delete the generated file:
-   - Remove `./.envrc.agent`
+   - Remove `./.envrc.agentprofile`
 3. Re-allow the new `.envrc` state:
    - Run `direnv allow`
 
-Tip: you can also `agentprofile unset <agent> --allow` to remove individual agent blocks from `./.envrc.agent` (it does not remove the bootstrap block in `./.envrc`).
+Tip: you can also `agentprofile unset <agent> --allow` to remove individual agent blocks from `./.envrc.agentprofile` (it does not remove the bootstrap block in `./.envrc`).
 
 ## Default configuration/content layout
 
