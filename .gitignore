@@ -169,9 +169,4 @@ vite.config.ts.timestamp-*
 
 # .envrc files (direnv / agentprofile)
 .envrc
-.envrc.agentprofile
-
-# Legacy names (pre-rename)
-.envrc.agent
-.envrc.agent-profiles
-.envrc.agents
+.envrc.*
