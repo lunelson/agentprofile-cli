@@ -47,6 +47,7 @@
     "cfonts": "^3.3.1",
     "commander": "^14.0.2",
     "picocolors": "^1.1.1",
+    "update-notifier": "^7.3.1",
     "zod": "^4.3.5"
   },
   "devDependencies": {
@@ -54,6 +55,7 @@
     "@tsconfig/node18": "^18.2.4",
     "@tsconfig/strictest": "^2.0.8",
     "@types/node": "^25.0.8",
+    "@types/update-notifier": "^6.0.8",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "execa": "^9.6.1",

@@ -1,20 +1,28 @@
 import { Command } from 'commander';
-import cfonts from 'cfonts';
 import { createRequire } from 'node:module';
+import { renderBanner, renderInfo } from './lib/banner.js';
+import { checkForUpdates } from './lib/update.js';
+import { ensureInitialized } from './lib/onboarding.js';
+
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
-const { version } = pkg;
 
-const result = cfonts.render('agentprofile', {
-  font: 'tiny',
-  colors: ['candy'],
-  space: false,
-});
-const banner = result && result.string;
+const isQuiet = process.argv.includes('--quiet') || process.argv.includes('-q');
 
-console.log(banner);
+if (!isQuiet) {
+  renderBanner();
+  renderInfo(pkg);
+}
 
-// Import commands
+checkForUpdates(pkg).catch(() => {});
+
+const isSetupCommand = process.argv.some(
+  (arg) => arg === 'setup' || arg === 'init' || arg === '--help' || arg === '-h' || arg === '--version' || arg === '-V'
+);
+if (!isSetupCommand) {
+  await ensureInitialized();
+}
+
 import { setupCommand } from './commands/setup.js';
 import { listCommand } from './commands/list.js';
 import { addCommand } from './commands/add.js';
@@ -28,9 +36,15 @@ const program = new Command();
 program
   .name('agentprofile')
   .description('Manage configuration profiles for LLM agent tools')
-  .version(version);
+  .version(pkg.version)
+  .option('-q, --quiet', 'Suppress banner output');
 
 program.command('setup').description('Initialize the agentprofile system').action(setupCommand);
+
+program
+  .command('init')
+  .description('Initialize the agentprofile system (alias for setup)')
+  .action(setupCommand);
 
 program
   .command('list')
