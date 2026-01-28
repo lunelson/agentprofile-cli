@@ -1,9 +1,18 @@
-#!/usr/bin/env node
 import { Command } from 'commander';
+import cfonts from 'cfonts';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
 const { version } = pkg;
+
+const result = cfonts.render('agentprofile', {
+  font: 'tiny',
+  colors: ['candy'],
+  space: false,
+});
+const banner = result && result.string;
+
+console.log(banner);
 
 // Import commands
 import { setupCommand } from './commands/setup.js';
