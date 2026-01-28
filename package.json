@@ -2,14 +2,6 @@
   "name": "agentprofile-cli",
   "version": "0.0.3",
   "description": "Manage configuration profiles for LLM agent tools via direnv",
-  "author": {
-    "name": "Lu Nelson"
-  },
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lunelson/agentprofile-cli.git"
-  },
   "keywords": [
     "cli",
     "direnv",
@@ -18,31 +10,36 @@
     "configuration",
     "profiles"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:lunelson/agentprofile-cli.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Lu Nelson"
+  },
   "type": "module",
-  "main": "dist/index.js",
   "bin": {
     "agentprofile": "./dist/index.js"
   },
   "files": [
     "dist"
   ],
-  "engines": {
-    "node": ">=20"
-  },
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "build": "tsc",
-    "prepack": "npm run build",
-    "prepublishOnly": "npm test",
-    "typecheck": "tsc --noEmit",
-    "start": "tsx src/index.ts",
-    "release": "np",
-    "smoke": "./scripts/smoke-envrc.sh",
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test",
+    "release": "np",
+    "smoke": "./scripts/smoke-envrc.sh",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
@@ -53,16 +50,20 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@tsconfig/node20": "^20.1.8",
+    "@tsconfig/node18": "^18.2.4",
     "@tsconfig/strictest": "^2.0.8",
     "@types/node": "^25.0.8",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
     "execa": "^9.6.1",
     "prettier": "^3.8.0",
+    "tsup": "^8.3.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.53.1",
     "vitest": "^4.0.17"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
