@@ -1,8 +1,7 @@
-import { Command } from 'commander';
+import { defineCommand, runMain } from 'citty';
 import { createRequire } from 'node:module';
 import { renderBanner, renderInfo } from './lib/banner.js';
 import { checkForUpdates } from './lib/update.js';
-import { ensureInitialized } from './lib/onboarding.js';
 
 const require = createRequire(import.meta.url);
 const pkg = require('../package.json');
@@ -16,77 +15,33 @@ if (!isQuiet) {
 
 checkForUpdates(pkg).catch(() => {});
 
-const isSetupCommand = process.argv.some(
-  (arg) => arg === 'setup' || arg === 'init' || arg === '--help' || arg === '-h' || arg === '--version' || arg === '-V'
+const main = defineCommand({
+  meta: {
+    name: 'agentprofile',
+    version: pkg.version,
+    description: pkg.description,
+  },
+  subCommands: {
+    setup: () => import('./commands/setup.js').then((m) => m.default),
+    init: () => import('./commands/setup.js').then((m) => m.default),
+    list: () => import('./commands/list.js').then((m) => m.default),
+    add: () => import('./commands/add.js').then((m) => m.default),
+    edit: () => import('./commands/edit.js').then((m) => m.default),
+    remove: () => import('./commands/remove.js').then((m) => m.default),
+    rm: () => import('./commands/remove.js').then((m) => m.default),
+    set: () => import('./commands/set.js').then((m) => m.default),
+    unset: () => import('./commands/unset.js').then((m) => m.default),
+  },
+});
+
+const isInitCommand = process.argv.some((arg) => arg === 'init' || arg === 'setup');
+const isHelpOrVersion = process.argv.some(
+  (arg) => arg === '--help' || arg === '-h' || arg === '--version' || arg === '-V'
 );
-if (!isSetupCommand) {
+
+if (!isInitCommand && !isHelpOrVersion) {
+  const { ensureInitialized } = await import('./lib/onboarding.js');
   await ensureInitialized();
 }
 
-import { setupCommand } from './commands/setup.js';
-import { listCommand } from './commands/list.js';
-import { addCommand } from './commands/add.js';
-import { editCommand } from './commands/edit.js';
-import { removeCommand } from './commands/remove.js';
-import { setCommand } from './commands/set.js';
-import { unsetCommand } from './commands/unset.js';
-
-const program = new Command();
-
-program
-  .name('agentprofile')
-  .description('Manage configuration profiles for LLM agent tools')
-  .version(pkg.version)
-  .option('-q, --quiet', 'Suppress banner output');
-
-program.command('setup').description('Initialize the agentprofile system').action(setupCommand);
-
-program
-  .command('init')
-  .description('Initialize the agentprofile system (alias for setup)')
-  .action(setupCommand);
-
-program
-  .command('list')
-  .description('List available profiles')
-  .argument('[agent]', 'Filter by agent name')
-  .action(listCommand);
-
-program
-  .command('add')
-  .description('Create a new profile')
-  .argument('<agent>', 'Agent name (claude/opencode)')
-  .argument('[name]', 'Profile name')
-  .action(addCommand);
-
-program
-  .command('edit')
-  .description('Edit a profile configuration')
-  .argument('<agent>', 'Agent name')
-  .argument('<name>', 'Profile name')
-  .action(editCommand);
-
-program
-  .command('remove')
-  .alias('rm')
-  .description('Remove a profile')
-  .argument('<agent>', 'Agent name (claude/opencode)')
-  .argument('[name]', 'Profile name')
-  .action(removeCommand);
-
-program
-  .command('set')
-  .description('Set the active profile for the current directory')
-  .argument('<agent>', 'Agent name')
-  .argument('[name]', 'Profile name')
-  .option('-y, --allow', 'Run direnv allow after updating files')
-  .action(setCommand);
-
-program
-  .command('unset')
-  .description('Unset the active profile for the current directory')
-  .argument('<agent>', 'Agent name')
-  .option('-y, --allow', 'Run direnv allow after updating files')
-  .action(unsetCommand);
-
-program.parse();
+runMain(main);

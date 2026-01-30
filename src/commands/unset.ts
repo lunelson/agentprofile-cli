@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { outro } from '@clack/prompts';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
@@ -37,7 +38,6 @@ async function resolveManagedEnvrcPath(cwd: string) {
     // Continue
   }
 
-  // Migrate old filename -> new filename (best-effort)
   try {
     await fs.access(legacyPath);
     try {
@@ -66,7 +66,6 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
 
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
-  // If .envrc exists, keep the tool-managed bootstrap block up-to-date.
   try {
     const envrcContent = await fs.readFile(envrcPath, 'utf-8');
     const nextEnvrc = ensureBootstrapBlock(envrcContent);
@@ -100,3 +99,25 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
     console.log(color.dim("Run 'direnv allow' to apply changes."));
   }
 }
+
+export default defineCommand({
+  meta: {
+    name: 'unset',
+    description: 'Unset the active profile for the current directory',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Agent name',
+      required: true,
+    },
+    allow: {
+      type: 'boolean',
+      alias: 'y',
+      description: 'Run direnv allow after updating files',
+    },
+  },
+  async run({ args }) {
+    await unsetCommand(args.agent, { allow: args.allow });
+  },
+});

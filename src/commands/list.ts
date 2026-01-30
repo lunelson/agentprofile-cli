@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
@@ -27,3 +28,20 @@ export async function listCommand(agent?: string) {
     }
   }
 }
+
+export default defineCommand({
+  meta: {
+    name: 'list',
+    description: 'List available profiles',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Filter by agent name',
+      required: false,
+    },
+  },
+  async run({ args }) {
+    await listCommand(args.agent);
+  },
+});

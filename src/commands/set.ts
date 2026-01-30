@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { outro, select, text, isCancel, cancel, note } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
@@ -20,9 +21,6 @@ type SetOptions = {
   allow?: boolean;
 };
 
-/**
- * Convert an absolute path to a shell-portable path using $HOME
- */
 function toShellPath(absolutePath: string): string {
   const home = os.homedir();
   if (absolutePath.startsWith(home)) {
@@ -53,7 +51,6 @@ async function resolveManagedEnvrcPath(cwd: string) {
     // Continue
   }
 
-  // Migrate old filename -> new filename (best-effort)
   try {
     await fs.access(legacyPath);
     try {
@@ -88,7 +85,6 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   if (!resolvedName) {
     const profiles = await config.getProfiles(agent);
     if (profiles.length === 0) {
-      // No profiles exist - prompt to create one
       note(`No profiles found for ${agent}. Let's create one.`, 'New Profile');
 
       const suggestedName = generateName();
@@ -192,3 +188,30 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
     console.log(color.dim(`Add this to your shell rc and restart: ${hint}`));
   }
 }
+
+export default defineCommand({
+  meta: {
+    name: 'set',
+    description: 'Set the active profile for the current directory',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Agent name',
+      required: true,
+    },
+    name: {
+      type: 'positional',
+      description: 'Profile name',
+      required: false,
+    },
+    allow: {
+      type: 'boolean',
+      alias: 'y',
+      description: 'Run direnv allow after updating files',
+    },
+  },
+  async run({ args }) {
+    await setCommand(args.agent, args.name, { allow: args.allow });
+  },
+});

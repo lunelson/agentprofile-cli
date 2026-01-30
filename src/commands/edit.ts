@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { outro } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
@@ -37,3 +38,25 @@ export async function editCommand(agent: string, name: string) {
     console.log(profileDir);
   });
 }
+
+export default defineCommand({
+  meta: {
+    name: 'edit',
+    description: 'Edit a profile configuration',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Agent name',
+      required: true,
+    },
+    name: {
+      type: 'positional',
+      description: 'Profile name',
+      required: true,
+    },
+  },
+  async run({ args }) {
+    await editCommand(args.agent, args.name);
+  },
+});

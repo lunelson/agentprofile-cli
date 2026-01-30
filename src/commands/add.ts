@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { outro, text, isCancel, cancel } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
@@ -45,3 +46,25 @@ export async function addCommand(agent: string, name?: string) {
     process.exit(1);
   }
 }
+
+export default defineCommand({
+  meta: {
+    name: 'add',
+    description: 'Create a new profile',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Agent name (claude/opencode)',
+      required: true,
+    },
+    name: {
+      type: 'positional',
+      description: 'Profile name',
+      required: false,
+    },
+  },
+  async run({ args }) {
+    await addCommand(args.agent, args.name);
+  },
+});

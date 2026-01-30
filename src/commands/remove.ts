@@ -1,3 +1,4 @@
+import { defineCommand } from 'citty';
 import { outro, select, confirm, isCancel, cancel } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
@@ -39,7 +40,6 @@ export async function removeCommand(agent: string, name?: string) {
     resolvedName = response as string;
   }
 
-  // Check profile exists
   const profileDir = path.join(config.getContentDir(), agent, resolvedName);
   try {
     await fs.access(profileDir);
@@ -48,7 +48,6 @@ export async function removeCommand(agent: string, name?: string) {
     process.exit(1);
   }
 
-  // Confirmation step
   const shouldDelete = await confirm({
     message: `Are you sure you want to delete the profile ${color.cyan(resolvedName)}? This cannot be undone.`,
     initialValue: false,
@@ -59,8 +58,29 @@ export async function removeCommand(agent: string, name?: string) {
     process.exit(0);
   }
 
-  // Delete the profile directory
   await fs.rm(profileDir, { recursive: true, force: true });
 
   outro(`Deleted profile ${color.cyan(resolvedName)} for ${agent}.`);
 }
+
+export default defineCommand({
+  meta: {
+    name: 'remove',
+    description: 'Remove a profile',
+  },
+  args: {
+    agent: {
+      type: 'positional',
+      description: 'Agent name (claude/opencode)',
+      required: true,
+    },
+    name: {
+      type: 'positional',
+      description: 'Profile name',
+      required: false,
+    },
+  },
+  async run({ args }) {
+    await removeCommand(args.agent, args.name);
+  },
+});
