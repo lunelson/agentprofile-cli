@@ -16,6 +16,7 @@ import { validateProfileName, slugify } from '../lib/validation.js';
 import { spawn } from 'node:child_process';
 import { getDirenvHookHint, isDirenvHookLoaded } from '../lib/direnv.js';
 import { generateName } from '@criblinc/docker-names';
+import { promptForAgent } from '../lib/prompts.js';
 
 type SetOptions = {
   allow?: boolean;
@@ -71,11 +72,13 @@ async function resolveManagedEnvrcPath(cwd: string) {
   return nextPath;
 }
 
-export async function setCommand(agent: string, name?: string | SetOptions, options?: SetOptions) {
+export async function setCommand(agent?: string, name?: string | SetOptions, options?: SetOptions) {
+  const resolvedAgent: string = agent ?? (await promptForAgent('Select agent to set profile for:'));
   let resolvedName: string | undefined = typeof name === 'string' ? name : undefined;
   const resolvedOptions = typeof name === 'object' ? name : options;
-  if (!SUPPORTED_TOOLS[agent]) {
-    console.error(color.red(`Unsupported agent: ${agent}`));
+
+  if (!SUPPORTED_TOOLS[resolvedAgent]) {
+    console.error(color.red(`Unsupported agent: ${resolvedAgent}`));
     process.exit(1);
   }
 
@@ -83,9 +86,9 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   await config.init();
 
   if (!resolvedName) {
-    const profiles = await config.getProfiles(agent);
+    const profiles = await config.getProfiles(resolvedAgent);
     if (profiles.length === 0) {
-      note(`No profiles found for ${agent}. Let's create one.`, 'New Profile');
+      note(`No profiles found for ${resolvedAgent}. Let's create one.`, 'New Profile');
 
       const suggestedName = generateName();
       const nameResponse = await text({
@@ -103,7 +106,7 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
       }
 
       const newName = nameResponse as string;
-      await config.createProfile(agent, newName);
+      await config.createProfile(resolvedAgent, newName);
       note(`Created profile ${color.cyan(newName)}`, 'Profile Created');
       resolvedName = slugify(newName);
     } else {
@@ -138,12 +141,12 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
   const managedEnvrcPath = await resolveManagedEnvrcPath(cwd);
-  const profileDir = path.join(config.getContentDir(), agent, resolvedName);
+  const profileDir = path.join(config.getContentDir(), resolvedAgent, resolvedName);
 
   try {
     await fs.access(profileDir);
   } catch {
-    console.error(color.red(`Profile '${resolvedName}' not found for agent '${agent}'`));
+    console.error(color.red(`Profile '${resolvedName}' not found for agent '${resolvedAgent}'`));
     process.exit(1);
   }
 
@@ -164,22 +167,22 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
     managedContent = '';
   }
 
-  const envVar = SUPPORTED_TOOLS[agent].envVar;
+  const envVar = SUPPORTED_TOOLS[resolvedAgent].envVar;
   const profilePath = toShellPath(profileDir);
-  const nextManaged = updateAgentBlock(managedContent, agent, envVar, profilePath);
+  const nextManaged = updateAgentBlock(managedContent, resolvedAgent, envVar, profilePath);
   await fs.writeFile(managedEnvrcPath, nextManaged);
 
   if (resolvedOptions?.allow) {
     try {
       await runDirenvAllow();
-      outro(`Activated ${color.cyan(resolvedName)} profile for ${agent} (direnv allowed).`);
+      outro(`Activated ${color.cyan(resolvedName)} profile for ${resolvedAgent} (direnv allowed).`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(color.red(message));
       process.exit(1);
     }
   } else {
-    outro(`Activated ${color.cyan(resolvedName)} profile for ${agent}.`);
+    outro(`Activated ${color.cyan(resolvedName)} profile for ${resolvedAgent}.`);
     console.log(color.dim("Run 'direnv allow' to apply changes."));
   }
 
@@ -199,7 +202,7 @@ export default defineCommand({
     agent: {
       type: 'positional',
       description: 'Agent name',
-      required: true,
+      required: false,
     },
     name: {
       type: 'positional',
