@@ -12,6 +12,15 @@ export async function listCommand(agent?: string) {
     process.exit(1);
   }
 
+  const configDir = config.getConfigDir();
+  const contentDir = config.getContentDir();
+
+  console.log(color.bold('\nConfiguration:'));
+  console.log(`  Config:  ${color.dim(configDir)}`);
+  if (contentDir !== configDir) {
+    console.log(`  Content: ${color.dim(contentDir)}`);
+  }
+
   const agents = agent ? [agent] : Object.keys(SUPPORTED_TOOLS);
 
   for (const a of agents) {

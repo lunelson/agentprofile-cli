@@ -66,7 +66,7 @@ export async function removeCommand(agent: string, name?: string) {
 export default defineCommand({
   meta: {
     name: 'remove',
-    description: 'Remove a profile',
+    description: 'Remove a profile (alias: rm)',
   },
   args: {
     agent: {
