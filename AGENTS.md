@@ -17,30 +17,32 @@ Guidelines for AI agents working in this codebase.
 
 ### Development
 
-| Command | Description |
-|---------|-------------|
-| `npm install` | Install dependencies |
-| `npm run start` | Run CLI directly via tsx (no build needed) |
-| `npm run start -- --help` | Run CLI with arguments |
-| `npm run build` | Compile TypeScript to `dist/` |
-| `npm run typecheck` | Type-check without emitting files |
-| `npm test` | Run tests with Vitest |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run lint` | Lint source files with ESLint |
-| `npm run lint:fix` | Lint and auto-fix issues |
-| `npm run format` | Format all files with Prettier |
-| `npm run format:check` | Check formatting without writing |
-| `npm run smoke` | Run smoke test (requires build first) |
+| Command                   | Description                                |
+| ------------------------- | ------------------------------------------ |
+| `npm install`             | Install dependencies                       |
+| `npm run start`           | Run CLI directly via tsx (no build needed) |
+| `npm run start -- --help` | Run CLI with arguments                     |
+| `npm run build`           | Compile TypeScript to `dist/`              |
+| `npm run typecheck`       | Type-check without emitting files          |
+| `npm test`                | Run tests with Vitest                      |
+| `npm run test:watch`      | Run tests in watch mode                    |
+| `npm run lint`            | Lint source files with ESLint              |
+| `npm run lint:fix`        | Lint and auto-fix issues                   |
+| `npm run format`          | Format all files with Prettier             |
+| `npm run format:check`    | Check formatting without writing           |
+| `npm run smoke`           | Run smoke test (requires build first)      |
 
 ### CI Pipeline
 
 CI runs on Node.js 20 and 22:
+
 1. `npm run format:check`
 2. `npm run lint`
 3. `npm run build` (acts as typecheck)
 4. `npm test`
 
 Run all checks locally before pushing:
+
 ```sh
 npm run format:check && npm run lint && npm run typecheck && npm run test
 ```
@@ -100,6 +102,7 @@ import { SUPPORTED_TOOLS } from '../types/index.js';
 ### CLI Framework
 
 Uses Commander.js for argument parsing:
+
 ```typescript
 program
   .command('set')
@@ -113,6 +116,7 @@ program
 ### Interactive Prompts
 
 Uses `@clack/prompts` for user interaction:
+
 ```typescript
 import { intro, outro, text, select, isCancel, cancel, spinner, note } from '@clack/prompts';
 
@@ -127,6 +131,7 @@ if (isCancel(response)) {
 ### Colored Output
 
 Uses `picocolors` for terminal colors:
+
 ```typescript
 import color from 'picocolors';
 
@@ -139,6 +144,7 @@ console.log(color.bold('important text'));
 ### Error Handling
 
 Commands exit with status code 1 on error:
+
 ```typescript
 if (!SUPPORTED_TOOLS[agent]) {
   console.error(color.red(`Unsupported agent: ${agent}`));
@@ -149,6 +155,7 @@ if (!SUPPORTED_TOOLS[agent]) {
 ### ConfigManager Pattern
 
 All profile operations go through ConfigManager:
+
 ```typescript
 const config = new ConfigManager();
 await config.init();  // Must call init() before use
@@ -164,6 +171,7 @@ await config.createProfile(agent, name, description?)
 ### Validation
 
 Profile names must be slug-like:
+
 - Start with letter or number
 - Contain only letters, numbers, `.`, `-`, `_`
 - No `..` sequences
@@ -182,11 +190,13 @@ if (error) {
 ### Environment Variables
 
 Key environment variables this tool uses:
+
 - `AGENTPROFILE_CONFIG_DIR` - Override config directory location
 - `AGENTPROFILE_CONTENT_DIR` - Override content directory location
 - `XDG_CONFIG_HOME` - Standard XDG config location (defaults to `~/.config`)
 
 Environment variables it sets (via direnv):
+
 - `CLAUDE_CONFIG_DIR` - Claude Code config directory
 - `OPENCODE_CONFIG_DIR` - OpenCode config directory
 
@@ -195,6 +205,7 @@ Environment variables it sets (via direnv):
 The tool manages two files in project directories:
 
 1. **`.envrc`** - Contains bootstrap block between markers:
+
    ```sh
    ### agentprofile:begin
    watch_file .envrc.agentprofile
@@ -203,9 +214,10 @@ The tool manages two files in project directories:
    ```
 
 2. **`.envrc.agentprofile`** - Contains agent-specific exports:
+
    ```sh
    # tool-generated; do not edit
-   
+
    ### agentprofile:begin claude
    export CLAUDE_CONFIG_DIR="$HOME/.config/agentprofile/claude/work"
    ### agentprofile:end claude
@@ -216,6 +228,7 @@ The tool manages two files in project directories:
 To add support for a new agent tool:
 
 1. Add to `SUPPORTED_TOOLS` in `src/types/index.ts`:
+
    ```typescript
    newtool: {
      envVar: 'NEWTOOL_CONFIG_DIR',
@@ -231,6 +244,7 @@ To add support for a new agent tool:
 ### Test Framework
 
 Uses Vitest with globals enabled:
+
 ```typescript
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 ```
@@ -238,10 +252,12 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 ### Test Patterns
 
 **CLI integration tests** (`test/cli.test.ts`):
+
 - Use `execa` to run CLI via tsx
 - Test help output and version
 
 **Unit tests** (`test/config.test.ts`):
+
 - Use temp directories for isolation
 - Snapshot and restore environment variables
 - Clean up in `afterEach`
@@ -261,6 +277,7 @@ afterEach(async () => {
 ### Smoke Test
 
 The smoke test (`scripts/smoke-envrc.sh`) performs end-to-end testing:
+
 - Creates isolated config directory
 - Tests profile creation, setting, and unsetting
 - Verifies file contents with assertions
@@ -305,6 +322,7 @@ Run with `npm run smoke` (requires `npm run build` first).
 ## Dependencies
 
 ### Runtime
+
 - `commander` - CLI argument parsing
 - `@clack/prompts` - Interactive prompts
 - `picocolors` - Terminal colors
@@ -312,6 +330,7 @@ Run with `npm run smoke` (requires `npm run build` first).
 - `@criblinc/docker-names` - Random name generation
 
 ### Development
+
 - `typescript` - TypeScript compiler
 - `tsx` - TypeScript execution for development
 - `vitest` - Test framework

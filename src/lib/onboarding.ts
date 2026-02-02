@@ -95,7 +95,9 @@ export async function runOnboarding(options: { isRerun?: boolean } = {}): Promis
     return false;
   }
 
-  p.outro(color.green('Setup complete! Run `agentprofile add <agent>` to create your first profile.'));
+  p.outro(
+    color.green('Setup complete! Run `agentprofile add <agent>` to create your first profile.')
+  );
   return true;
 }
 
