@@ -6,7 +6,14 @@ import color from 'picocolors';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promptForAgent, promptForProfile } from '../lib/prompts.js';
-import { MANAGED_ENVRC_FILENAME, getActiveProfile, removeAgentBlock } from '../lib/envrc.js';
+import {
+  MANAGED_ENVRC_FILENAME,
+  getActiveProfile,
+  removeAgentBlock,
+  hasAnyAgentBlocks,
+  removeBootstrapBlock,
+  isEffectivelyEmpty,
+} from '../lib/envrc.js';
 
 export async function removeCommand(agent?: string, name?: string) {
   const resolvedAgent: string = agent ?? (await promptForAgent('Select agent:'));
@@ -56,13 +63,33 @@ export async function removeCommand(agent?: string, name?: string) {
   }
 
   const cwd = process.cwd();
+  const envrcPath = path.join(cwd, '.envrc');
   const managedEnvrcPath = path.join(cwd, MANAGED_ENVRC_FILENAME);
   try {
     const managedContent = await fs.readFile(managedEnvrcPath, 'utf-8');
     const activeProfile = getActiveProfile(managedContent, resolvedAgent);
     if (activeProfile === resolvedName) {
       const nextManaged = removeAgentBlock(managedContent, resolvedAgent);
-      await fs.writeFile(managedEnvrcPath, nextManaged);
+
+      if (!hasAnyAgentBlocks(nextManaged)) {
+        await fs.unlink(managedEnvrcPath);
+
+        try {
+          const envrcContent = await fs.readFile(envrcPath, 'utf-8');
+          const withoutBootstrap = removeBootstrapBlock(envrcContent);
+
+          if (isEffectivelyEmpty(withoutBootstrap)) {
+            await fs.unlink(envrcPath);
+          } else {
+            await fs.writeFile(envrcPath, withoutBootstrap + '\n');
+          }
+        } catch {
+          // No .envrc to update
+        }
+      } else {
+        await fs.writeFile(managedEnvrcPath, nextManaged);
+      }
+
       note(
         `Profile was active in this directory. Unset automatically.\nRun 'direnv allow' to apply changes.`,
         'Auto-unset'
