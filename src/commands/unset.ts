@@ -5,8 +5,10 @@ import color from 'picocolors';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
-  ensureBootstrapBlock,
   removeAgentBlock,
+  removeBootstrapBlock,
+  hasAnyAgentBlocks,
+  isEffectivelyEmpty,
   MANAGED_ENVRC_FILENAME,
   LEGACY_MANAGED_ENVRC_FILENAME,
 } from '../lib/envrc.js';
@@ -69,15 +71,8 @@ export async function unsetCommand(agent?: string, options?: UnsetOptions) {
 
   const cwd = process.cwd();
   const envrcPath = path.join(cwd, '.envrc');
-  try {
-    const envrcContent = await fs.readFile(envrcPath, 'utf-8');
-    const nextEnvrc = ensureBootstrapBlock(envrcContent);
-    await fs.writeFile(envrcPath, nextEnvrc);
-  } catch {
-    // No .envrc to update
-  }
-
   const managedEnvrcPath = await resolveManagedEnvrcPath(cwd);
+
   let managedContent = '';
   try {
     managedContent = await fs.readFile(managedEnvrcPath, 'utf-8');
@@ -86,7 +81,29 @@ export async function unsetCommand(agent?: string, options?: UnsetOptions) {
   }
 
   const nextManaged = removeAgentBlock(managedContent, resolvedAgent);
-  await fs.writeFile(managedEnvrcPath, nextManaged);
+
+  if (!hasAnyAgentBlocks(nextManaged)) {
+    try {
+      await fs.unlink(managedEnvrcPath);
+    } catch {
+      // File may not exist
+    }
+
+    try {
+      const envrcContent = await fs.readFile(envrcPath, 'utf-8');
+      const withoutBootstrap = removeBootstrapBlock(envrcContent);
+
+      if (isEffectivelyEmpty(withoutBootstrap)) {
+        await fs.unlink(envrcPath);
+      } else {
+        await fs.writeFile(envrcPath, withoutBootstrap + '\n');
+      }
+    } catch {
+      // No .envrc to update
+    }
+  } else {
+    await fs.writeFile(managedEnvrcPath, nextManaged);
+  }
 
   if (options?.allow) {
     try {

@@ -85,3 +85,28 @@ export function getActiveProfile(content: string, agent: string): string | null 
   const parts = profilePath.replace('$HOME', '').split('/');
   return parts[parts.length - 1] ?? null;
 }
+
+export function hasAnyAgentBlocks(content: string): boolean {
+  const agentBlockRegex = /### agentprofile:begin \w+[\s\S]*?### agentprofile:end \w+/;
+  return agentBlockRegex.test(content);
+}
+
+export function removeBootstrapBlock(content: string): string {
+  const blockRegex = new RegExp(
+    `${escapeRegExp(BOOTSTRAP_BEGIN)}[\\s\\S]*?${escapeRegExp(BOOTSTRAP_END)}\\n?`
+  );
+  let next = content.replace(blockRegex, '');
+  next = next.replace(/\n{3,}/g, '\n\n').trim();
+  return next;
+}
+
+export function isEffectivelyEmpty(content: string): boolean {
+  const stripped = content
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      return trimmed.length > 0 && !trimmed.startsWith('#');
+    })
+    .join('');
+  return stripped.length === 0;
+}
