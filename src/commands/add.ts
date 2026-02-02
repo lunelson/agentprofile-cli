@@ -5,10 +5,17 @@ import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
 import { validateProfileName } from '../lib/validation.js';
 import { generateName } from '@criblinc/docker-names';
+import { promptForAgent } from '../lib/prompts.js';
 
-export async function addCommand(agent: string, name?: string) {
-  if (!SUPPORTED_TOOLS[agent]) {
-    console.error(color.red(`Unsupported agent: ${agent}`));
+export async function addCommand(agent?: string, name?: string) {
+  let resolvedAgent = agent;
+
+  if (!resolvedAgent) {
+    resolvedAgent = await promptForAgent('Select agent to create profile for:');
+  }
+
+  if (!SUPPORTED_TOOLS[resolvedAgent]) {
+    console.error(color.red(`Unsupported agent: ${resolvedAgent}`));
     process.exit(1);
   }
 
@@ -38,7 +45,7 @@ export async function addCommand(agent: string, name?: string) {
   const config = new ConfigManager();
   await config.init();
   try {
-    const path = await config.createProfile(agent, name);
+    const path = await config.createProfile(resolvedAgent, name);
     outro(`Profile created at ${color.cyan(path)}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -56,7 +63,7 @@ export default defineCommand({
     agent: {
       type: 'positional',
       description: 'Agent name (claude/opencode)',
-      required: true,
+      required: false,
     },
     name: {
       type: 'positional',
