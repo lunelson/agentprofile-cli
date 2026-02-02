@@ -11,6 +11,7 @@ import {
   LEGACY_MANAGED_ENVRC_FILENAME,
 } from '../lib/envrc.js';
 import { spawn } from 'node:child_process';
+import { promptForAgent } from '../lib/prompts.js';
 
 type UnsetOptions = {
   allow?: boolean;
@@ -58,9 +59,11 @@ async function resolveManagedEnvrcPath(cwd: string) {
   return nextPath;
 }
 
-export async function unsetCommand(agent: string, options?: UnsetOptions) {
-  if (!SUPPORTED_TOOLS[agent]) {
-    console.error(color.red(`Unsupported agent: ${agent}`));
+export async function unsetCommand(agent?: string, options?: UnsetOptions) {
+  const resolvedAgent: string = agent ?? (await promptForAgent('Select agent to unset:'));
+
+  if (!SUPPORTED_TOOLS[resolvedAgent]) {
+    console.error(color.red(`Unsupported agent: ${resolvedAgent}`));
     process.exit(1);
   }
 
@@ -82,20 +85,20 @@ export async function unsetCommand(agent: string, options?: UnsetOptions) {
     managedContent = '';
   }
 
-  const nextManaged = removeAgentBlock(managedContent, agent);
+  const nextManaged = removeAgentBlock(managedContent, resolvedAgent);
   await fs.writeFile(managedEnvrcPath, nextManaged);
 
   if (options?.allow) {
     try {
       await runDirenvAllow();
-      outro(`Unset ${agent} profile (direnv allowed).`);
+      outro(`Unset ${resolvedAgent} profile (direnv allowed).`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(color.red(message));
       process.exit(1);
     }
   } else {
-    outro(`Unset ${agent} profile.`);
+    outro(`Unset ${resolvedAgent} profile.`);
     console.log(color.dim("Run 'direnv allow' to apply changes."));
   }
 }
@@ -109,7 +112,7 @@ export default defineCommand({
     agent: {
       type: 'positional',
       description: 'Agent name',
-      required: true,
+      required: false,
     },
     allow: {
       type: 'boolean',
