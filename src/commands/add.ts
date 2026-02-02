@@ -57,7 +57,7 @@ export async function addCommand(agent?: string, name?: string) {
 export default defineCommand({
   meta: {
     name: 'add',
-    description: 'Create a new profile',
+    description: 'Create a new profile (alias: create)',
   },
   args: {
     agent: {

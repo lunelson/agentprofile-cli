@@ -26,6 +26,7 @@ const main = defineCommand({
     init: () => import('./commands/init.js').then((m) => m.default),
     list: () => import('./commands/list.js').then((m) => m.default),
     add: () => import('./commands/add.js').then((m) => m.default),
+    create: () => import('./commands/create.js').then((m) => m.default),
     edit: () => import('./commands/edit.js').then((m) => m.default),
     remove: () => import('./commands/remove.js').then((m) => m.default),
     rm: () => import('./commands/rm.js').then((m) => m.default),
