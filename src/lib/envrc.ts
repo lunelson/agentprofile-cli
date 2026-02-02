@@ -70,3 +70,18 @@ export function removeAgentBlock(content: string, agent: string) {
   next = next.replace(/\n{3,}/g, '\n\n').trim();
   return normalizeHeader(next);
 }
+
+export function getActiveProfile(content: string, agent: string): string | null {
+  const begin = `### agentprofile:begin ${agent}`;
+  const end = `### agentprofile:end ${agent}`;
+  const blockRegex = new RegExp(`${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}`);
+  const match = content.match(blockRegex);
+  if (!match) return null;
+
+  const exportMatch = match[0].match(/export\s+\w+="([^"]+)"/);
+  if (!exportMatch || !exportMatch[1]) return null;
+
+  const profilePath = exportMatch[1];
+  const parts = profilePath.replace('$HOME', '').split('/');
+  return parts[parts.length - 1] ?? null;
+}

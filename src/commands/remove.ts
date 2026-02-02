@@ -1,50 +1,47 @@
 import { defineCommand } from 'citty';
-import { outro, select, confirm, isCancel, cancel } from '@clack/prompts';
+import { outro, confirm, isCancel, cancel, note } from '@clack/prompts';
 import { ConfigManager } from '../lib/config.js';
 import { SUPPORTED_TOOLS } from '../types/index.js';
 import color from 'picocolors';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { promptForAgent, promptForProfile } from '../lib/prompts.js';
+import { MANAGED_ENVRC_FILENAME, getActiveProfile, removeAgentBlock } from '../lib/envrc.js';
 
-export async function removeCommand(agent: string, name?: string) {
-  if (!SUPPORTED_TOOLS[agent]) {
-    console.error(color.red(`Unsupported agent: ${agent}`));
+export async function removeCommand(agent?: string, name?: string) {
+  const resolvedAgent: string = agent ?? (await promptForAgent('Select agent:'));
+
+  if (!SUPPORTED_TOOLS[resolvedAgent]) {
+    console.error(color.red(`Unsupported agent: ${resolvedAgent}`));
     process.exit(1);
   }
 
   const config = new ConfigManager();
   await config.init();
-  const profiles = await config.getProfiles(agent);
+  const profiles = await config.getProfiles(resolvedAgent);
 
   if (profiles.length === 0) {
-    console.error(color.red(`No profiles found for ${agent}`));
-    process.exit(1);
+    note(`No profiles found for ${resolvedAgent}. Nothing to remove.`, 'No Profiles');
+    process.exit(0);
   }
 
-  let resolvedName = name;
-
-  if (!resolvedName) {
-    const response = await select({
-      message: 'Select a profile to remove:',
-      options: profiles.map((p) => ({
-        value: p.slug,
-        label: p.name,
-        hint: p.description,
-      })),
-    });
-
-    if (isCancel(response)) {
-      cancel('Operation cancelled.');
+  let resolvedName: string;
+  if (name) {
+    resolvedName = name;
+  } else {
+    const selected = await promptForProfile(config, resolvedAgent, 'Select a profile to remove:');
+    if (!selected) {
+      note(`No profiles found for ${resolvedAgent}.`, 'No Profiles');
       process.exit(0);
     }
-    resolvedName = response as string;
+    resolvedName = selected;
   }
 
-  const profileDir = path.join(config.getContentDir(), agent, resolvedName);
+  const profileDir = path.join(config.getContentDir(), resolvedAgent, resolvedName);
   try {
     await fs.access(profileDir);
   } catch {
-    console.error(color.red(`Profile '${resolvedName}' not found for agent '${agent}'`));
+    console.error(color.red(`Profile '${resolvedName}' not found for agent '${resolvedAgent}'`));
     process.exit(1);
   }
 
@@ -58,9 +55,26 @@ export async function removeCommand(agent: string, name?: string) {
     process.exit(0);
   }
 
+  const cwd = process.cwd();
+  const managedEnvrcPath = path.join(cwd, MANAGED_ENVRC_FILENAME);
+  try {
+    const managedContent = await fs.readFile(managedEnvrcPath, 'utf-8');
+    const activeProfile = getActiveProfile(managedContent, resolvedAgent);
+    if (activeProfile === resolvedName) {
+      const nextManaged = removeAgentBlock(managedContent, resolvedAgent);
+      await fs.writeFile(managedEnvrcPath, nextManaged);
+      note(
+        `Profile was active in this directory. Unset automatically.\nRun 'direnv allow' to apply changes.`,
+        'Auto-unset'
+      );
+    }
+  } catch {
+    // No managed envrc file in current directory, nothing to unset
+  }
+
   await fs.rm(profileDir, { recursive: true, force: true });
 
-  outro(`Deleted profile ${color.cyan(resolvedName)} for ${agent}.`);
+  outro(`Deleted profile ${color.cyan(resolvedName)} for ${resolvedAgent}.`);
 }
 
 export default defineCommand({
@@ -72,7 +86,7 @@ export default defineCommand({
     agent: {
       type: 'positional',
       description: 'Agent name (claude/opencode)',
-      required: true,
+      required: false,
     },
     name: {
       type: 'positional',
