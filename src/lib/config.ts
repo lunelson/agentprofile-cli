@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { CliConfig, Meta, SUPPORTED_TOOLS } from '../types/index.js';
-import { validateProfileName } from './validation.js';
+import { validateProfileName, slugify, validateSlug } from './validation.js';
 import { getAgentGitignore } from './gitignore.js';
 
 // Resolution order for contentDir:
@@ -126,15 +126,26 @@ export class ConfigManager {
       const profiles: Meta[] = [];
 
       for (const entry of entries) {
-        if (entry.isDirectory()) {
-          const metaPath = path.join(agentDir, entry.name, 'meta.json');
-          try {
-            const content = await fs.readFile(metaPath, 'utf-8');
-            profiles.push(JSON.parse(content));
-          } catch {
-            // Skip invalid profiles
-          }
+        if (!entry.isDirectory()) continue;
+        const dirName = entry.name;
+        if (validateSlug(dirName) !== null) continue;
+
+        const metaPath = path.join(agentDir, dirName, 'meta.json');
+        let meta: Partial<Meta> = {};
+        try {
+          const content = await fs.readFile(metaPath, 'utf-8');
+          meta = JSON.parse(content);
+        } catch {
+          // No meta.json or invalid JSON - use defaults
         }
+
+        profiles.push({
+          name: meta.name || dirName,
+          slug: dirName,
+          agent,
+          description: meta.description,
+          created_at: meta.created_at,
+        });
       }
       return profiles;
     } catch {
@@ -151,11 +162,26 @@ export class ConfigManager {
       throw new Error(validationError);
     }
 
-    const profileDir = path.join(this.contentDir, agent, name);
+    const slug = slugify(name);
+    const profileDir = path.join(this.contentDir, agent, slug);
+
+    try {
+      await fs.access(profileDir);
+      throw new Error(`Profile '${slug}' already exists for agent '${agent}'`);
+    } catch (err) {
+      if (err instanceof Error && 'code' in err && err.code !== 'ENOENT') {
+        throw err;
+      }
+      if (err instanceof Error && !('code' in err)) {
+        throw err;
+      }
+    }
+
     await fs.mkdir(profileDir, { recursive: true });
 
     const meta: Meta = {
       name,
+      slug,
       agent,
       description,
       created_at: new Date().toISOString(),

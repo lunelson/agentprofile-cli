@@ -27,7 +27,7 @@ export async function removeCommand(agent: string, name?: string) {
     const response = await select({
       message: 'Select a profile to remove:',
       options: profiles.map((p) => ({
-        value: p.name,
+        value: p.slug,
         label: p.name,
         hint: p.description,
       })),

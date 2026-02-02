@@ -23,7 +23,8 @@ export async function listCommand(agent?: string) {
       console.log(color.dim('  No profiles found'));
     } else {
       for (const p of profiles) {
-        console.log(`  ${color.cyan(p.name)} - ${p.description || 'No description'}`);
+        const label = p.name !== p.slug ? `${p.name} (${p.slug})` : p.name;
+        console.log(`  ${color.cyan(label)} - ${p.description || 'No description'}`);
       }
     }
   }

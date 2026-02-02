@@ -1,8 +1,9 @@
 export interface Meta {
   name: string;
+  slug: string;
   agent: string;
   description?: string;
-  created_at: string;
+  created_at?: string;
 }
 
 export interface ToolDefinition {

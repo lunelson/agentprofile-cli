@@ -12,7 +12,7 @@ import {
   MANAGED_ENVRC_FILENAME,
   LEGACY_MANAGED_ENVRC_FILENAME,
 } from '../lib/envrc.js';
-import { validateProfileName } from '../lib/validation.js';
+import { validateProfileName, slugify } from '../lib/validation.js';
 import { spawn } from 'node:child_process';
 import { getDirenvHookHint, isDirenvHookLoaded } from '../lib/direnv.js';
 import { generateName } from '@criblinc/docker-names';
@@ -105,12 +105,12 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
       const newName = nameResponse as string;
       await config.createProfile(agent, newName);
       note(`Created profile ${color.cyan(newName)}`, 'Profile Created');
-      resolvedName = newName;
+      resolvedName = slugify(newName);
     } else {
       const response = await select({
         message: 'Select a profile to activate:',
         options: profiles.map((p) => ({
-          value: p.name,
+          value: p.slug,
           label: p.name,
           hint: p.description,
         })),
@@ -128,6 +128,7 @@ export async function setCommand(agent: string, name?: string | SetOptions, opti
       console.error(color.red(validationError));
       process.exit(1);
     }
+    resolvedName = slugify(resolvedName);
   }
   if (!resolvedName) {
     console.error(color.red('Profile name is required.'));

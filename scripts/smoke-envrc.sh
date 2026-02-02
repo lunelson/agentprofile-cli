@@ -15,6 +15,10 @@ trap 'rm -rf "${tmp_dir}"' EXIT
 # Isolate config directory for testing (don't touch real user config)
 export AGENTPROFILE_CONFIG_DIR="${tmp_dir}/config"
 
+# Pre-initialize config (non-interactive)
+mkdir -p "${tmp_dir}/config/claude" "${tmp_dir}/config/opencode"
+echo '{"version":1}' > "${tmp_dir}/config/config.json"
+
 run_cli() {
   (cd "${tmp_dir}" && ${CLI_CMD} "$@")
 }
