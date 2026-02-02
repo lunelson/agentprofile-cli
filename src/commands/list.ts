@@ -15,7 +15,7 @@ export async function listCommand(agent?: string) {
   const configDir = config.getConfigDir();
   const contentDir = config.getContentDir();
 
-  console.log(color.bold('\nConfiguration:'));
+  console.log(color.bold('Configuration:'));
   console.log(`  Config:  ${color.dim(configDir)}`);
   if (contentDir !== configDir) {
     console.log(`  Content: ${color.dim(contentDir)}`);
