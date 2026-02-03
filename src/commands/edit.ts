@@ -25,7 +25,7 @@ export async function editCommand(agent?: string, name?: string) {
     const selected = await promptForProfile(config, resolvedAgent, 'Select profile to edit:');
     if (!selected) {
       note(
-        `No profiles found for ${resolvedAgent}. Create one first with: agentprofile add ${resolvedAgent}`,
+        `No profiles found for ${resolvedAgent}. Create one first with: agentprofiles add ${resolvedAgent}`,
         'No Profiles'
       );
       process.exit(0);

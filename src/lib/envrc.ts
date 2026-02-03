@@ -1,8 +1,8 @@
-const BOOTSTRAP_BEGIN = '### agentprofile:begin';
-const BOOTSTRAP_END = '### agentprofile:end';
+const BOOTSTRAP_BEGIN = '### agentprofiles:begin';
+const BOOTSTRAP_END = '### agentprofiles:end';
 const HEADER = '# tool-generated; do not edit';
 
-export const MANAGED_ENVRC_FILENAME = '.envrc.agentprofile';
+export const MANAGED_ENVRC_FILENAME = '.envrc.agentprofiles';
 export const LEGACY_MANAGED_ENVRC_FILENAME = '.envrc.agent';
 
 function escapeRegExp(value: string) {
@@ -44,8 +44,8 @@ export function updateAgentBlock(
   envVar: string,
   profilePath: string
 ) {
-  const begin = `### agentprofile:begin ${agent}`;
-  const end = `### agentprofile:end ${agent}`;
+  const begin = `### agentprofiles:begin ${agent}`;
+  const end = `### agentprofiles:end ${agent}`;
   const block = `${begin}
 export ${envVar}="${profilePath}"
 ${end}`;
@@ -63,8 +63,8 @@ ${end}`;
 }
 
 export function removeAgentBlock(content: string, agent: string) {
-  const begin = `### agentprofile:begin ${agent}`;
-  const end = `### agentprofile:end ${agent}`;
+  const begin = `### agentprofiles:begin ${agent}`;
+  const end = `### agentprofiles:end ${agent}`;
   const blockRegex = new RegExp(`${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}\\n?`, 'g');
   let next = content.replace(blockRegex, '');
   next = next.replace(/\n{3,}/g, '\n\n').trim();
@@ -72,8 +72,8 @@ export function removeAgentBlock(content: string, agent: string) {
 }
 
 export function getActiveProfile(content: string, agent: string): string | null {
-  const begin = `### agentprofile:begin ${agent}`;
-  const end = `### agentprofile:end ${agent}`;
+  const begin = `### agentprofiles:begin ${agent}`;
+  const end = `### agentprofiles:end ${agent}`;
   const blockRegex = new RegExp(`${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}`);
   const match = content.match(blockRegex);
   if (!match) return null;
@@ -87,7 +87,7 @@ export function getActiveProfile(content: string, agent: string): string | null 
 }
 
 export function hasAnyAgentBlocks(content: string): boolean {
-  const agentBlockRegex = /### agentprofile:begin \w+[\s\S]*?### agentprofile:end \w+/;
+  const agentBlockRegex = /### agentprofiles:begin \w+[\s\S]*?### agentprofiles:end \w+/;
   return agentBlockRegex.test(content);
 }
 

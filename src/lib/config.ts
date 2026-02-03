@@ -6,7 +6,7 @@ import { validateProfileName, slugify, validateSlug } from './validation.js';
 import { getAgentGitignore } from './gitignore.js';
 
 // Resolution order for contentDir:
-// 1. AGENTPROFILE_CONTENT_DIR environment variable
+// 1. AGENTPROFILES_CONTENT_DIR environment variable
 // 2. config.json contentDir setting
 // 3. Default: same as configDir
 
@@ -15,11 +15,11 @@ function getXdgConfigHome(): string {
 }
 
 function getDefaultConfigDir(): string {
-  // AGENTPROFILE_CONFIG_DIR overrides everything
-  if (process.env.AGENTPROFILE_CONFIG_DIR) {
-    return process.env.AGENTPROFILE_CONFIG_DIR;
+  // AGENTPROFILES_CONFIG_DIR overrides everything
+  if (process.env.AGENTPROFILES_CONFIG_DIR) {
+    return process.env.AGENTPROFILES_CONFIG_DIR;
   }
-  return path.join(getXdgConfigHome(), 'agentprofile');
+  return path.join(getXdgConfigHome(), 'agentprofiles');
 }
 
 export class ConfigManager {
@@ -37,8 +37,8 @@ export class ConfigManager {
 
   private resolveContentDir(): string {
     // 1. Environment variable takes precedence
-    if (process.env.AGENTPROFILE_CONTENT_DIR) {
-      return process.env.AGENTPROFILE_CONTENT_DIR;
+    if (process.env.AGENTPROFILES_CONTENT_DIR) {
+      return process.env.AGENTPROFILES_CONTENT_DIR;
     }
     // 2. Config file setting (if loaded)
     if (this.cliConfig?.contentDir) {

@@ -10,23 +10,23 @@ Goal: verify that `CLAUDE_CONFIG_DIR` provides practical isolation for Claude Co
 ## Setup
 
 1. Create two profiles:
-   - `agentprofile add claude work`
-   - `agentprofile add claude personal`
+   - `agentprofiles add claude work`
+   - `agentprofiles add claude personal`
 2. Pick a single machine with Claude installed.
 
 ## Protocol (fail-fast)
 
-1. In a test repo, run `agentprofile set claude work` and `direnv allow`.
+1. In a test repo, run `agentprofiles set claude work` and `direnv allow`.
 2. Launch Claude and make a simple, observable change in settings (for example, toggle a UI preference or set a custom instruction).
 3. Close Claude.
 4. Verify that files were created/updated in:
-   - `$HOME/.config/agentprofile/claude/work`
+   - `$HOME/.config/agentprofiles/claude/work`
    - and not in `$HOME/.config/claude` or other defaults.
 5. Switch profiles:
-   - `agentprofile set claude personal` and `direnv allow`.
+   - `agentprofiles set claude personal` and `direnv allow`.
 6. Relaunch Claude and check whether the setting is absent (or at its default), then toggle it differently.
 7. Verify the change appears only under:
-   - `$HOME/.config/agentprofile/claude/personal`
+   - `$HOME/.config/agentprofiles/claude/personal`
 
 ## Success criteria
 

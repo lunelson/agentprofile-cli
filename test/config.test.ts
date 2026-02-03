@@ -19,14 +19,14 @@ function restoreEnv(snapshot: Record<string, string | undefined>) {
 }
 
 describe('ConfigManager contentDir resolution', () => {
-  const ENV_KEYS = ['AGENTPROFILE_CONFIG_DIR', 'AGENTPROFILE_CONTENT_DIR', 'XDG_CONFIG_HOME'];
+  const ENV_KEYS = ['AGENTPROFILES_CONFIG_DIR', 'AGENTPROFILES_CONTENT_DIR', 'XDG_CONFIG_HOME'];
 
   let envSnapshot: Record<string, string | undefined>;
   let tmpRoot: string;
 
   beforeEach(async () => {
     envSnapshot = snapshotEnv(ENV_KEYS);
-    tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'agentprofile-config-test-'));
+    tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'agentprofiles-config-test-'));
   });
 
   afterEach(async () => {
@@ -42,8 +42,8 @@ describe('ConfigManager contentDir resolution', () => {
       JSON.stringify({ contentDir: 'content' }, null, 2)
     );
 
-    process.env.AGENTPROFILE_CONFIG_DIR = configDir;
-    delete process.env.AGENTPROFILE_CONTENT_DIR;
+    process.env.AGENTPROFILES_CONFIG_DIR = configDir;
+    delete process.env.AGENTPROFILES_CONTENT_DIR;
 
     const config = new ConfigManager();
     await config.init();
@@ -51,7 +51,7 @@ describe('ConfigManager contentDir resolution', () => {
     expect(config.getContentDir()).toBe(path.join(configDir, 'content'));
   });
 
-  it('AGENTPROFILE_CONTENT_DIR overrides config.json contentDir', async () => {
+  it('AGENTPROFILES_CONTENT_DIR overrides config.json contentDir', async () => {
     const configDir = path.join(tmpRoot, 'config');
     const overrideDir = path.join(tmpRoot, 'override');
     await fs.mkdir(configDir, { recursive: true });
@@ -60,8 +60,8 @@ describe('ConfigManager contentDir resolution', () => {
       JSON.stringify({ contentDir: 'content' }, null, 2)
     );
 
-    process.env.AGENTPROFILE_CONFIG_DIR = configDir;
-    process.env.AGENTPROFILE_CONTENT_DIR = overrideDir;
+    process.env.AGENTPROFILES_CONFIG_DIR = configDir;
+    process.env.AGENTPROFILES_CONTENT_DIR = overrideDir;
 
     const config = new ConfigManager();
     await config.init();
@@ -78,8 +78,8 @@ describe('ConfigManager contentDir resolution', () => {
       JSON.stringify({ contentDir }, null, 2)
     );
 
-    process.env.AGENTPROFILE_CONFIG_DIR = configDir;
-    delete process.env.AGENTPROFILE_CONTENT_DIR;
+    process.env.AGENTPROFILES_CONFIG_DIR = configDir;
+    delete process.env.AGENTPROFILES_CONTENT_DIR;
 
     const config = new ConfigManager();
     await config.ensureConfigDir();

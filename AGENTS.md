@@ -4,14 +4,14 @@ Guidelines for AI agents working in this codebase.
 
 ## Project Overview
 
-**agentprofile-cli** is a Node.js CLI tool that manages per-project configuration profiles for LLM agent tools (Claude Code, OpenCode) via `direnv`. It creates isolated config directories for different profiles (work/personal/client) and uses direnv to automatically set the appropriate environment variables when entering a project directory.
+**agentprofiles-cli** is a Node.js CLI tool that manages per-project configuration profiles for LLM agent tools (Claude Code, OpenCode) via `direnv`. It creates isolated config directories for different profiles (work/personal/client) and uses direnv to automatically set the appropriate environment variables when entering a project directory.
 
 ### Key Concepts
 
-- **Profiles**: Named configurations stored under `~/.config/agentprofile/<agent>/<profile-name>/`
+- **Profiles**: Named configurations stored under `~/.config/agentprofiles/<agent>/<profile-name>/`
 - **Agents**: Supported tools (currently `claude` and `opencode`) that read config from env vars
 - **Bootstrap block**: Section in `.envrc` that sources the managed file
-- **Managed file**: `.envrc.agentprofile` containing per-agent export statements
+- **Managed file**: `.envrc.agentprofiles` containing per-agent export statements
 
 ## Commands
 
@@ -58,7 +58,7 @@ src/
 │   ├── list.ts           # List available profiles
 │   ├── remove.ts         # Remove a profile
 │   ├── set.ts            # Activate profile for current directory
-│   ├── setup.ts          # Initialize agentprofile system
+│   ├── setup.ts          # Initialize agentprofiles system
 │   └── unset.ts          # Deactivate profile for current directory
 ├── lib/                  # Shared utilities
 │   ├── config.ts         # ConfigManager class (profile CRUD, directory management)
@@ -191,8 +191,8 @@ if (error) {
 
 Key environment variables this tool uses:
 
-- `AGENTPROFILE_CONFIG_DIR` - Override config directory location
-- `AGENTPROFILE_CONTENT_DIR` - Override content directory location
+- `AGENTPROFILES_CONFIG_DIR` - Override config directory location
+- `AGENTPROFILES_CONTENT_DIR` - Override content directory location
 - `XDG_CONFIG_HOME` - Standard XDG config location (defaults to `~/.config`)
 
 Environment variables it sets (via direnv):
@@ -207,20 +207,20 @@ The tool manages two files in project directories:
 1. **`.envrc`** - Contains bootstrap block between markers:
 
    ```sh
-   ### agentprofile:begin
-   watch_file .envrc.agentprofile
-   source_env_if_exists .envrc.agentprofile
-   ### agentprofile:end
+   ### agentprofiles:begin
+   watch_file .envrc.agentprofiles
+   source_env_if_exists .envrc.agentprofiles
+   ### agentprofiles:end
    ```
 
-2. **`.envrc.agentprofile`** - Contains agent-specific exports:
+2. **`.envrc.agentprofiles`** - Contains agent-specific exports:
 
    ```sh
    # tool-generated; do not edit
 
-   ### agentprofile:begin claude
-   export CLAUDE_CONFIG_DIR="$HOME/.config/agentprofile/claude/work"
-   ### agentprofile:end claude
+   ### agentprofiles:begin claude
+   export CLAUDE_CONFIG_DIR="$HOME/.config/agentprofiles/claude/work"
+   ### agentprofiles:end claude
    ```
 
 ### Adding New Agents
@@ -265,7 +265,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 ```typescript
 beforeEach(async () => {
   envSnapshot = snapshotEnv(ENV_KEYS);
-  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'agentprofile-test-'));
+  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'agentprofiles-test-'));
 });
 
 afterEach(async () => {
@@ -313,7 +313,7 @@ Run with `npm run smoke` (requires `npm run build` first).
 
 3. **Shell paths**: Use `toShellPath()` to convert absolute paths to `$HOME`-based paths for portability in envrc files
 
-4. **Legacy file migration**: The tool migrates `.envrc.agent` to `.envrc.agentprofile` automatically
+4. **Legacy file migration**: The tool migrates `.envrc.agent` to `.envrc.agentprofiles` automatically
 
 5. **direnv hook detection**: Check `isDirenvHookLoaded()` to warn users if direnv isn't properly configured
 

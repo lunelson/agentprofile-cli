@@ -9,11 +9,11 @@ if [[ ! -f "${ROOT_DIR}/dist/index.js" ]]; then
   exit 1
 fi
 
-tmp_dir="$(mktemp -d /tmp/agentprofile-smoke.XXXXXX)"
+tmp_dir="$(mktemp -d /tmp/agentprofiles-smoke.XXXXXX)"
 trap 'rm -rf "${tmp_dir}"' EXIT
 
 # Isolate config directory for testing (don't touch real user config)
-export AGENTPROFILE_CONFIG_DIR="${tmp_dir}/config"
+export AGENTPROFILES_CONFIG_DIR="${tmp_dir}/config"
 
 # Pre-initialize config (non-interactive)
 mkdir -p "${tmp_dir}/config/claude" "${tmp_dir}/config/opencode"
@@ -76,21 +76,21 @@ run_cli add opencode vibrant-curie
 
 run_cli set claude eager-tesla
 
-assert_contains "${tmp_dir}/.envrc" "agentprofile:begin"
-assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agentprofile"
-assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
-# Note: Path uses tmp_dir since AGENTPROFILE_CONFIG_DIR is set to tmp_dir/config
-assert_contains "${tmp_dir}/.envrc.agentprofile" 'CLAUDE_CONFIG_DIR="'
-assert_contains "${tmp_dir}/.envrc.agentprofile" '/config/claude/eager-tesla"'
+assert_contains "${tmp_dir}/.envrc" "agentprofiles:begin"
+assert_contains "${tmp_dir}/.envrc" "watch_file .envrc.agentprofiles"
+assert_contains "${tmp_dir}/.envrc.agentprofiles" "agentprofiles:begin claude"
+# Note: Path uses tmp_dir since AGENTPROFILES_CONFIG_DIR is set to tmp_dir/config
+assert_contains "${tmp_dir}/.envrc.agentprofiles" 'CLAUDE_CONFIG_DIR="'
+assert_contains "${tmp_dir}/.envrc.agentprofiles" '/config/claude/eager-tesla"'
 
 run_cli set opencode vibrant-curie
 
-assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
-assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin opencode"
+assert_contains "${tmp_dir}/.envrc.agentprofiles" "agentprofiles:begin claude"
+assert_contains "${tmp_dir}/.envrc.agentprofiles" "agentprofiles:begin opencode"
 
 run_cli unset claude
 
-assert_not_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin claude"
-assert_contains "${tmp_dir}/.envrc.agentprofile" "agentprofile:begin opencode"
+assert_not_contains "${tmp_dir}/.envrc.agentprofiles" "agentprofiles:begin claude"
+assert_contains "${tmp_dir}/.envrc.agentprofiles" "agentprofiles:begin opencode"
 
 echo "Smoke test passed: ${tmp_dir}"

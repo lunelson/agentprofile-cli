@@ -167,6 +167,6 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-# .envrc files (direnv / agentprofile)
+# .envrc files (direnv / agentprofiles)
 .envrc
 .envrc.*

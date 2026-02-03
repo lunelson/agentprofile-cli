@@ -42,7 +42,7 @@ function detectPackageManager(installPath: string | null, pkgName: string): Dete
 export async function checkForUpdates(pkg: { name: string; version: string }): Promise<void> {
   const { default: updateNotifier } = await import('update-notifier');
 
-  const installPath = getInstallLocation('agentprofile');
+  const installPath = getInstallLocation('agentprofiles');
   const { updateCommand } = detectPackageManager(installPath, pkg.name);
 
   const notifier = updateNotifier({

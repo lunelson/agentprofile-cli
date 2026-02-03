@@ -48,7 +48,7 @@ if (!hasSubcommand && !isHelpOrVersion) {
 } else {
   const main = defineCommand({
     meta: {
-      name: 'agentprofile',
+      name: 'agentprofiles',
       version: pkg.version,
       description: pkg.description,
     },

@@ -1,4 +1,4 @@
-# agentprofile-cli
+# agentprofiles-cli
 
 **Manage per-project configuration profiles for LLM agent tools via `direnv`.**
 
@@ -18,19 +18,19 @@ You use an AI coding assistant. Maybe Claude Code, maybe OpenCode. You have mult
 - You can't add it to each project's dotfiles—that's not portable across projects with similar needs.
 - You don't want to remember to export variables before launching your editor every time.
 
-**agentprofile-cli solves this.** It gives you named profiles, stores them centrally, and uses `direnv` to automatically activate the right profile when you enter a project directory.
+**agentprofiles-cli solves this.** It gives you named profiles, stores them centrally, and uses `direnv` to automatically activate the right profile when you enter a project directory.
 
 ```sh
 # Create profiles once
-agentprofile add claude work
-agentprofile add claude personal
+agentprofiles add claude work
+agentprofiles add claude personal
 
 # Activate per-project
 cd ~/work/client-project
-agentprofile set claude work --allow
+agentprofiles set claude work --allow
 
 cd ~/personal/side-project
-agentprofile set claude personal --allow
+agentprofiles set claude personal --allow
 
 # Now "cd" handles everything. Enter a directory, get the right profile.
 ```
@@ -70,18 +70,18 @@ Humans are bad at remembering things. Computers are good at it. Let the computer
 - Works with any shell (zsh, bash, fish, etc.)
 - Is already installed on many developer machines
 
-We didn't want to reinvent this. direnv does one job well; agentprofile-cli just makes it easy to use for agent tool profiles.
+We didn't want to reinvent this. direnv does one job well; agentprofiles-cli just makes it easy to use for agent tool profiles.
 
 ### "Do I really need another CLI tool?"
 
-Fair question. You could manage this yourself with handwritten `.envrc` files. agentprofile-cli is worth it if you value:
+Fair question. You could manage this yourself with handwritten `.envrc` files. agentprofiles-cli is worth it if you value:
 
 - **Named profiles** you can list, create, and remove
 - **Consistent file structure** without thinking about it
 - **Clean `.envrc` files** that only contain a small bootstrap block
 - **Guardrails** like profile name validation and direnv hook detection
 
-If you're comfortable managing raw env vars yourself, you don't need this. But if you want the convenience of `agentprofile set claude work`, this is for you.
+If you're comfortable managing raw env vars yourself, you don't need this. But if you want the convenience of `agentprofiles set claude work`, this is for you.
 
 ---
 
@@ -93,7 +93,7 @@ This is a Node.js CLI tool.
 
 ### direnv (required)
 
-agentprofile-cli generates direnv-compatible files. Without direnv installed and hooked into your shell, those files won't do anything.
+agentprofiles-cli generates direnv-compatible files. Without direnv installed and hooked into your shell, those files won't do anything.
 
 **Install direnv:**
 
@@ -135,7 +135,7 @@ When you `cd` into a directory with an `.envrc`, you should see direnv print a m
 ## Installation
 
 ```sh
-npm install -g agentprofile-cli
+npm install -g agentprofiles-cli
 ```
 
 ---
@@ -145,23 +145,23 @@ npm install -g agentprofile-cli
 ### 1. Initialize
 
 ```sh
-agentprofile setup
+agentprofiles setup
 ```
 
-This creates the config directory (`~/.config/agentprofile/` by default) and sets up subdirectories for each supported agent tool.
+This creates the config directory (`~/.config/agentprofiles/` by default) and sets up subdirectories for each supported agent tool.
 
 ### 2. Create profiles
 
 ```sh
-agentprofile add claude work
-agentprofile add claude personal
-agentprofile add opencode work
+agentprofiles add claude work
+agentprofiles add claude personal
+agentprofiles add opencode work
 ```
 
 Or let it prompt you for a name:
 
 ```sh
-agentprofile add claude
+agentprofiles add claude
 # Suggests a random name like "jolly-curie", or enter your own
 ```
 
@@ -169,13 +169,13 @@ agentprofile add claude
 
 ```sh
 cd /path/to/your/project
-agentprofile set claude work --allow
+agentprofiles set claude work --allow
 ```
 
 This writes two files:
 
 - `.envrc` — with a small bootstrap block
-- `.envrc.agentprofile` — with the actual export statements
+- `.envrc.agentprofiles` — with the actual export statements
 
 The `--allow` flag runs `direnv allow` automatically. Without it, you'll need to run `direnv allow` manually.
 
@@ -187,25 +187,25 @@ Now every time you `cd` into that project, direnv automatically exports `CLAUDE_
 
 ```sh
 # Switch to a different profile
-agentprofile set claude personal --allow
+agentprofiles set claude personal --allow
 
 # Remove a profile from this project (keeps the profile itself)
-agentprofile unset claude --allow
+agentprofiles unset claude --allow
 ```
 
 ---
 
 ## Commands
 
-| Command                 | Description                                        |
-| ----------------------- | -------------------------------------------------- |
-| `setup`                 | Initialize the agentprofile system (alias: `init`) |
-| `list [agent]`          | List profiles, optionally filtered by agent        |
-| `add <agent> [name]`    | Create a new profile                               |
-| `edit <agent> <name>`   | Open a profile's directory in your editor          |
-| `remove <agent> [name]` | Delete a profile (alias: `rm`)                     |
-| `set <agent> [name]`    | Activate a profile for the current directory       |
-| `unset <agent>`         | Deactivate a profile for the current directory     |
+| Command                 | Description                                         |
+| ----------------------- | --------------------------------------------------- |
+| `setup`                 | Initialize the agentprofiles system (alias: `init`) |
+| `list [agent]`          | List profiles, optionally filtered by agent         |
+| `add <agent> [name]`    | Create a new profile                                |
+| `edit <agent> <name>`   | Open a profile's directory in your editor           |
+| `remove <agent> [name]` | Delete a profile (alias: `rm`)                      |
+| `set <agent> [name]`    | Activate a profile for the current directory        |
+| `unset <agent>`         | Deactivate a profile for the current directory      |
 
 ### Common flags
 
@@ -218,35 +218,35 @@ agentprofile unset claude --allow
 
 ### Files in your project
 
-When you run `agentprofile set claude work`, it creates/updates:
+When you run `agentprofiles set claude work`, it creates/updates:
 
 **`.envrc`** — Contains a small bootstrap block:
 
 ```sh
-### agentprofile:begin
-watch_file .envrc.agentprofile
-source_env_if_exists .envrc.agentprofile
-### agentprofile:end
+### agentprofiles:begin
+watch_file .envrc.agentprofiles
+source_env_if_exists .envrc.agentprofiles
+### agentprofiles:end
 ```
 
-**`.envrc.agentprofile`** — Contains the actual exports:
+**`.envrc.agentprofiles`** — Contains the actual exports:
 
 ```sh
 # tool-generated; do not edit
 
-### agentprofile:begin claude
-export CLAUDE_CONFIG_DIR="$HOME/.config/agentprofile/claude/work"
-### agentprofile:end claude
+### agentprofiles:begin claude
+export CLAUDE_CONFIG_DIR="$HOME/.config/agentprofiles/claude/work"
+### agentprofiles:end claude
 ```
 
-Only the block between `### agentprofile:begin` and `### agentprofile:end` in `.envrc` is managed by this tool. Your other environment variables are left alone.
+Only the block between `### agentprofiles:begin` and `### agentprofiles:end` in `.envrc` is managed by this tool. Your other environment variables are left alone.
 
 ### Profile storage
 
 Profiles are stored in your config directory:
 
 ```
-~/.config/agentprofile/
+~/.config/agentprofiles/
 ├── config.json
 ├── claude/
 │   ├── .gitignore          # Ignores runtime artifacts
@@ -260,7 +260,7 @@ Profiles are stored in your config directory:
         └── meta.json
 ```
 
-Each profile directory _is_ the config directory for that tool. When `CLAUDE_CONFIG_DIR` points to `~/.config/agentprofile/claude/work`, Claude Code reads its settings, history, and cache from there.
+Each profile directory _is_ the config directory for that tool. When `CLAUDE_CONFIG_DIR` points to `~/.config/agentprofiles/claude/work`, Claude Code reads its settings, history, and cache from there.
 
 ---
 
@@ -283,13 +283,13 @@ This is direnv's security model. Run:
 direnv allow
 ```
 
-Or use `--allow` when running `agentprofile set` or `agentprofile unset`.
+Or use `--allow` when running `agentprofiles set` or `agentprofiles unset`.
 
 ### "The env var isn't set correctly"
 
 Debug checklist:
 
-1. Check the files exist: `cat .envrc` and `cat .envrc.agentprofile`
+1. Check the files exist: `cat .envrc` and `cat .envrc.agentprofiles`
 2. Verify direnv loaded: `direnv status`
 3. Check the variable: `echo $CLAUDE_CONFIG_DIR`
 4. Look for conflicts: Are you exporting the same variable elsewhere?
@@ -302,7 +302,7 @@ direnv reload
 
 ### I already have a `.envrc`
 
-That's fine. agentprofile only manages the section between its markers. Keep your existing content outside that block.
+That's fine. agentprofiles only manages the section between its markers. Keep your existing content outside that block.
 
 If you export the same variable elsewhere in the file, the last assignment wins.
 
@@ -312,12 +312,12 @@ If you export the same variable elsewhere in the file, the last assignment wins.
 
 This depends on your team, but common approaches:
 
-| File                  | Recommendation                                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `.envrc`              | **Commit it.** The bootstrap block is generic and portable.                                                               |
-| `.envrc.agentprofile` | **Usually gitignore.** It contains paths that may differ per machine. Have each developer run `agentprofile set` locally. |
+| File                   | Recommendation                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `.envrc`               | **Commit it.** The bootstrap block is generic and portable.                                                                |
+| `.envrc.agentprofiles` | **Usually gitignore.** It contains paths that may differ per machine. Have each developer run `agentprofiles set` locally. |
 
-If your team uses identical paths (e.g., everyone uses defaults), committing `.envrc.agentprofile` is fine.
+If your team uses identical paths (e.g., everyone uses defaults), committing `.envrc.agentprofiles` is fine.
 
 ---
 
@@ -325,37 +325,37 @@ If your team uses identical paths (e.g., everyone uses defaults), committing `.e
 
 ### Default locations
 
-- **Config directory:** `~/.config/agentprofile/` (or `$XDG_CONFIG_HOME/agentprofile/`)
+- **Config directory:** `~/.config/agentprofiles/` (or `$XDG_CONFIG_HOME/agentprofiles/`)
 - **Content directory:** Same as config directory by default
 
 ### Environment variable overrides
 
-| Variable                   | Purpose                                 |
-| -------------------------- | --------------------------------------- |
-| `AGENTPROFILE_CONFIG_DIR`  | Override where `config.json` lives      |
-| `AGENTPROFILE_CONTENT_DIR` | Override where profile directories live |
+| Variable                    | Purpose                                 |
+| --------------------------- | --------------------------------------- |
+| `AGENTPROFILES_CONFIG_DIR`  | Override where `config.json` lives      |
+| `AGENTPROFILES_CONTENT_DIR` | Override where profile directories live |
 
 You can also set `contentDir` in `config.json` to point to a different location.
 
 ---
 
-## Removing agentprofile from a project
+## Removing agentprofiles from a project
 
-To stop using agentprofile in a specific project:
+To stop using agentprofiles in a specific project:
 
 ```sh
 # Remove all agent blocks
-agentprofile unset claude --allow
-agentprofile unset opencode --allow
+agentprofiles unset claude --allow
+agentprofiles unset opencode --allow
 
 # Then manually remove the bootstrap block from .envrc
-# and delete .envrc.agentprofile if it's now empty
+# and delete .envrc.agentprofiles if it's now empty
 ```
 
 Or manually:
 
-1. Delete the `### agentprofile:begin` / `### agentprofile:end` block from `.envrc`
-2. Delete `.envrc.agentprofile`
+1. Delete the `### agentprofiles:begin` / `### agentprofiles:end` block from `.envrc`
+2. Delete `.envrc.agentprofiles`
 3. Run `direnv allow`
 
 ---

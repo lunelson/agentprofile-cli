@@ -9,10 +9,10 @@ function getXdgConfigHome(): string {
 }
 
 function getDefaultConfigDir(): string {
-  if (process.env.AGENTPROFILE_CONFIG_DIR) {
-    return process.env.AGENTPROFILE_CONFIG_DIR;
+  if (process.env.AGENTPROFILES_CONFIG_DIR) {
+    return process.env.AGENTPROFILES_CONFIG_DIR;
   }
-  return path.join(getXdgConfigHome(), 'agentprofile');
+  return path.join(getXdgConfigHome(), 'agentprofiles');
 }
 
 function getConfigPath(): string {
@@ -33,9 +33,9 @@ export async function runOnboarding(options: { isRerun?: boolean } = {}): Promis
   const configPath = getConfigPath();
 
   if (options.isRerun) {
-    p.intro(color.cyan('Re-running agentprofile setup'));
+    p.intro(color.cyan('Re-running agentprofiles setup'));
   } else {
-    p.intro(color.cyan('Welcome to agentprofile!'));
+    p.intro(color.cyan('Welcome to agentprofiles!'));
     p.note(
       `This tool manages configuration profiles for LLM agent tools.\n` +
         `Profiles are stored as directories that can be activated per-project using direnv.`,
@@ -96,7 +96,7 @@ export async function runOnboarding(options: { isRerun?: boolean } = {}): Promis
   }
 
   p.outro(
-    color.green('Setup complete! Run `agentprofile add <agent>` to create your first profile.')
+    color.green('Setup complete! Run `agentprofiles add <agent>` to create your first profile.')
   );
   return true;
 }
@@ -107,8 +107,8 @@ export async function ensureInitialized(): Promise<boolean> {
   }
 
   if (!process.stdout.isTTY) {
-    console.error(color.red('agentprofile is not initialized.'));
-    console.error(`Run ${color.cyan('agentprofile init')} to set up.`);
+    console.error(color.red('agentprofiles is not initialized.'));
+    console.error(`Run ${color.cyan('agentprofiles init')} to set up.`);
     process.exit(1);
   }
 

@@ -8,7 +8,7 @@ export async function setupCommand(): Promise<void> {
 export default defineCommand({
   meta: {
     name: 'setup',
-    description: 'Initialize the agentprofile system (alias: init)',
+    description: 'Initialize the agentprofiles system (alias: init)',
   },
   async run() {
     await setupCommand();
